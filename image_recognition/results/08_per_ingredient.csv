@@ -1,0 +1,115 @@
+﻿name_en,中文名,precision,recall,F1,測試集出現盤數,訓練集出現盤數,調味料
+olive oil,橄欖油,0.734,0.951,0.828,223,1121,True
+salt,鹽,0.685,0.939,0.792,197,994,True
+garlic,大蒜,0.565,0.813,0.667,134,701,True
+pepper,胡椒,0.398,0.701,0.507,97,504,True
+vinegar,醋,0.586,0.876,0.702,121,503,True
+onions,洋蔥,0.393,0.84,0.535,100,503,False
+lemon juice,檸檬汁,0.48,0.741,0.583,81,424,True
+arugula,芝麻葉,0.46,0.658,0.542,79,349,False
+cherry tomatoes,小番茄,0.31,0.677,0.425,65,346,False
+parsley,巴西里,0.491,0.646,0.558,82,349,False
+carrot,紅蘿蔔,0.364,0.5,0.421,64,281,False
+spinach (raw),生菠菜,0.458,0.5,0.478,76,287,False
+broccoli,綠花椰菜,0.396,0.792,0.528,48,306,False
+shallots,紅蔥頭,0.331,0.696,0.448,56,297,False
+mustard,芥末醬,0.527,0.612,0.566,80,248,False
+cucumbers,小黃瓜,0.297,0.413,0.345,46,258,False
+mixed greens,綜合生菜,0.301,0.51,0.379,49,238,False
+chicken,雞肉,0.295,0.271,0.283,48,209,False
+thyme,百里香,0.298,0.341,0.318,41,227,False
+wheat berry,小麥粒,0.32,0.372,0.344,43,228,False
+cheese pizza,起司披薩,0.659,0.771,0.711,35,207,False
+white rice,白飯,0.35,0.359,0.354,39,165,False
+lime,萊姆,0.241,0.633,0.349,30,177,False
+cauliflower,白花椰菜,0.55,0.564,0.557,39,179,False
+bok choy,青江菜,0.091,0.12,0.103,25,175,False
+jalapenos,墨西哥辣椒,0.283,0.536,0.37,28,162,False
+brown rice,糙米飯,0.378,0.452,0.412,31,150,False
+olives,橄欖,0.357,0.556,0.435,18,150,False
+bell peppers,甜椒,0.244,0.294,0.267,34,147,False
+squash,南瓜,0.154,0.133,0.143,15,166,False
+kale,羽衣甘藍,0.243,0.31,0.273,29,145,False
+chard,瑞士甜菜,0.413,0.5,0.452,52,136,False
+sweet potato,地瓜,0.468,0.759,0.579,29,131,False
+scrambled eggs,炒蛋,0.558,0.923,0.696,26,148,False
+fish,魚肉,0.167,0.391,0.234,23,129,False
+cilantro,香菜,0.111,0.2,0.143,15,137,False
+caesar salad,凱薩沙拉,0.576,0.704,0.633,27,130,False
+beef,牛肉,0.159,0.467,0.237,15,136,False
+bacon,培根,0.615,0.533,0.571,30,136,False
+millet,小米,0.242,0.258,0.25,31,119,False
+pineapple,鳳梨,0.933,0.7,0.8,40,121,False
+apple,蘋果,0.667,0.552,0.604,29,117,False
+pork,豬肉,0.286,0.286,0.286,28,124,False
+mushroom,蘑菇,0.462,0.261,0.333,23,120,False
+roasted potatoes,烤馬鈴薯,0.286,0.25,0.267,16,118,False
+berries,綜合莓果,0.75,0.409,0.529,44,102,False
+lettuce,萵苣,0.296,0.333,0.314,24,119,False
+spinach (cooked),熟菠菜,0.148,0.267,0.19,15,119,False
+egg whites,蛋白,0.587,0.844,0.692,32,103,False
+green beans,四季豆,0.704,0.826,0.76,23,110,False
+brussels sprouts,球芽甘藍,0.333,0.1,0.154,10,100,False
+chive,細香蔥,0.37,0.417,0.392,24,96,False
+tomatoes,番茄,0.154,0.105,0.125,19,95,False
+quinoa,藜麥,0.333,0.083,0.133,12,112,False
+blueberries,藍莓,0.465,0.4,0.43,50,102,False
+basil,羅勒,0.467,0.226,0.304,31,94,False
+almonds,杏仁,0.971,0.642,0.773,53,86,False
+salmon,鮭魚,0.0,0.0,0.0,13,94,False
+rosemary,迷迭香,0.4,0.056,0.098,36,93,False
+soy sauce,醬油,0.0,0.0,0.0,11,87,False
+chili,辣椒,0.167,0.333,0.222,12,98,False
+zucchini,櫛瓜,0.333,0.048,0.083,21,101,False
+cantaloupe,哈密瓜,0.607,0.68,0.642,25,87,False
+grapes,葡萄,0.692,0.9,0.783,20,79,False
+green onions,青蔥,0.0,0.0,0.0,15,79,False
+corn on the cob,玉米(整根),1.0,0.28,0.438,25,90,False
+parmesan cheese,帕瑪森起司,0.5,0.2,0.286,10,81,False
+watermelon,西瓜,0.364,1.0,0.533,12,85,False
+radishes,櫻桃蘿蔔,0.0,0.0,0.0,13,89,False
+mustard greens,芥菜,0.111,0.143,0.125,14,76,False
+eggplant,茄子,0.0,0.0,0.0,3,84,False
+chicken thighs,雞腿肉,0.0,0.0,0.0,5,82,False
+sausage,香腸,0.571,0.4,0.471,10,71,False
+yam,番薯(美式 yam),0.292,0.636,0.4,11,66,False
+pizza,披薩,1.0,0.062,0.118,16,53,False
+ginger,薑,0.25,0.182,0.211,11,54,False
+cabbage,高麗菜,0.667,0.286,0.4,7,59,False
+tofu,豆腐,0.0,0.0,0.0,6,62,False
+walnuts,核桃,0.6,0.273,0.375,22,46,False
+vinaigrette,油醋醬,0.0,0.0,0.0,18,60,False
+cream,鮮奶油,0.75,0.143,0.24,21,49,False
+pears,西洋梨,0.5,0.231,0.316,13,55,False
+honeydew melons,白蘭瓜,0.0,0.0,0.0,17,48,False
+strawberries,草莓,0.25,0.125,0.167,8,47,False
+cranberries,蔓越莓,0.125,0.333,0.182,3,47,False
+steak,牛排,0.0,0.0,0.0,11,42,False
+pepperoni pizza,臘腸披薩,0.0,0.0,0.0,6,48,False
+sour cream,酸奶油,1.0,0.5,0.667,2,40,False
+avocado,酪梨,0.0,0.0,0.0,4,38,False
+wine,葡萄酒(料理用),0.333,0.333,0.333,3,43,False
+mayonnaise,美乃滋,0.0,0.0,0.0,10,41,False
+caesar dressing,凱薩醬,0.0,0.0,0.0,2,34,False
+sugar,糖,0.0,0.0,0.0,7,37,False
+croutons,麵包丁,0.0,0.0,0.0,1,32,False
+potatoes,馬鈴薯,1.0,0.143,0.25,7,37,False
+cheese,起司,0.0,0.0,0.0,2,38,False
+raspberries,覆盆子,0.0,0.0,0.0,28,37,False
+chicken apple sausage,雞肉蘋果香腸,0.0,0.0,0.0,4,30,False
+chicken breast,雞胸肉,0.0,0.0,0.0,13,36,False
+blackberries,黑莓,0.0,0.0,0.0,15,37,False
+artichokes,朝鮮薊,0.0,0.0,0.0,2,33,False
+country rice,鄉村風味飯,0.0,0.0,0.0,11,33,False
+figs,無花果,0.0,0.0,0.0,1,25,False
+corn,玉米粒,0.0,0.0,0.0,3,28,False
+asparagus,蘆筍,0.0,0.0,0.0,2,30,False
+tomatillo,墨西哥綠番茄,0.0,0.0,0.0,0,29,False
+oregano,奧勒岡,0.5,0.083,0.143,12,26,False
+white wine,白酒(料理用),0.0,0.0,0.0,12,26,False
+butter,奶油,0.0,0.0,0.0,12,26,False
+orange juice,柳橙汁,0.0,0.0,0.0,1,28,False
+pumpkin seeds,南瓜子,0.0,0.0,0.0,5,25,False
+bulgur,布格麥,0.0,0.0,0.0,5,28,False
+granola,燕麥脆片,0.0,0.0,0.0,13,30,False
+eggs,雞蛋,0.0,0.0,0.0,14,26,False

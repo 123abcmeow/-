@@ -1,0 +1,6 @@
+﻿模型,類型,測試準確率,訓練時間
+Logistic Regression,sklearn,0.924,0.8 秒
+Keras 遷移學習,深度學習,0.9236000180244446,16.4 分鐘
+SVM (RBF),sklearn,0.9208,10.3 秒
+Random Forest,sklearn,0.8948,4.1 秒
+KNN (k=5),sklearn,0.8832,0.1 秒
