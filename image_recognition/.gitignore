@@ -1,9 +1,0 @@
-# 影像辨識組：不放進 repo 的大型或可重新產生的檔案
-.venv/
-raw/
-data/food10/
-data/my_photos/
-models/*.npz
-__pycache__/
-.ipynb_checkpoints/
-*.pyc
