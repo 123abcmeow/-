@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>.Diet — 肥胖等級預測儀表板</title>
+    <style>
+        :root {
+            --sidebar-bg: #1f252c;
+            --sidebar-muted: #8b95a5;
+            --page-bg: #f6f8f7;
+            --card-bg: #ffffff;
+            --soft-mint: #dff3c4;
+            --soft-lime: #eef8d6;
+            --soft-blue: #e1f1fa;
+            --soft-amber: #fff0c7;
+            --grad-accent: linear-gradient(135deg, #a8e063 0%, #7be0c3 55%, #8fd3fe 100%);
+            --text-main: #1f252c;
+            --text-sub: #6c7683;
+            --border-light: #e9eef2;
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at 18% 12%, rgba(168, 224, 99, 0.16), transparent 36%),
+                radial-gradient(circle at 85% 20%, rgba(143, 211, 254, 0.18), transparent 40%),
+                var(--page-bg);
+            display: flex;
+            padding: 18px;
+            gap: 24px;
+        }
+
+        /* 左側深色膠囊導覽列 */
+        .sidebar {
+            width: 76px;
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            border-radius: 34px;
+            padding: 22px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 16px 36px rgba(31, 37, 44, 0.14);
+            position: sticky;
+            top: 18px;
+            height: calc(100vh - 36px);
+        }
+
+        .brand-logo {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffffff;
+            letter-spacing: -0.4px;
+            text-align: center;
+        }
+
+        .brand-logo span {
+            color: #b7eb6f;
+        }
+
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .nav-pill {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            color: var(--sidebar-muted);
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .nav-pill.active {
+            background: var(--grad-accent);
+            color: var(--sidebar-bg);
+            font-weight: 700;
+            box-shadow: 0 8px 18px rgba(168, 224, 99, 0.35);
+        }
+
+        .nav-pill:hover:not(.active) {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-footer {
+            color: var(--sidebar-muted);
+            font-size: 1.1rem;
+        }
+
+        /* 主內容區 */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .greeting h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .greeting p {
+            margin: 4px 0 0;
+            color: var(--text-sub);
+            font-size: 0.92rem;
+        }
+
+        .hero-banner {
+            background: linear-gradient(120deg, #dff3c4 0%, #eef8d6 55%, #e4f5eb 100%);
+            border-radius: var(--radius-xl);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 24px rgba(31, 37, 44, 0.04);
+        }
+
+        .hero-banner .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--sidebar-bg);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .hero-banner h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--sidebar-bg);
+        }
+
+        .hero-banner p {
+            margin: 4px 0 0;
+            font-size: 0.88rem;
+            color: #495663;
+        }
+
+        .hero-chips {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: #ffffff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--sidebar-bg);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        /* 雙欄主版面：左側表單卡片、右側預測結果卡片 */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            box-shadow: 0 10px 28px rgba(31, 37, 44, 0.05);
+            border: 1px solid rgba(233, 238, 242, 0.8);
+        }
+
+        .section-block + .section-block {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-light);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-tag {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .tag-mint { background: var(--soft-mint); color: #2b4c14; }
+        .tag-blue { background: var(--soft-blue); color: #1b4b6e; }
+        .tag-amber { background: var(--soft-amber); color: #6b4c09; }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .field {
+            background: #fafcfb;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .field:focus-within {
+            background: #ffffff;
+            border-color: #8fd3fe;
+            box-shadow: 0 0 0 3px rgba(143, 211, 254, 0.28);
+        }
+
+        label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .hint {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            border: 1px solid #dce3ea;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #ffffff;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #55b89a;
+        }
+
+        .submit-btn {
+            margin-top: 22px;
+            width: 100%;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--sidebar-bg);
+            background: var(--grad-accent);
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(123, 224, 195, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(123, 224, 195, 0.45);
+        }
+
+        /* 右側結果卡片（模仿 Daily activity 深色卡 + 機率條） */
+        .result-dark-card {
+            background: var(--sidebar-bg);
+            color: #ffffff;
+            border-radius: var(--radius-xl);
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 12px 28px rgba(31, 37, 44, 0.16);
+        }
+
+        .result-dark-card .eyebrow {
+            font-size: 0.78rem;
+            color: #9aa5b4;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .result-dark-card .main-result {
+            margin: 8px 0 6px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #c8f582;
+        }
+
+        .result-dark-card .sub-note {
+            margin: 0;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+        }
+
+        .prob-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prob-item {
+            background: #f9fbfa;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .prob-item.top {
+            background: var(--soft-lime);
+            border-color: #bce47d;
+        }
+
+        .prob-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.84rem;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .prob-label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .prob-item.top .prob-label {
+            font-weight: 800;
+            color: var(--sidebar-bg);
+        }
+
+        .prob-pct {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-sub);
+            flex-shrink: 0;
+        }
+
+        .prob-item.top .prob-pct {
+            color: #2f5a12;
+        }
+
+        .prob-track {
+            width: 100%;
+            height: 8px;
+            background: #e6ecf0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .prob-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: #9ec5d8;
+            transition: width 0.35s ease;
+        }
+
+        .prob-item.top .prob-fill {
+            background: var(--grad-accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-sub);
+        }
+
+        .empty-badge {
+            display: inline-block;
+            background: var(--soft-blue);
+            color: #1b4b6e;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 960px) {
+            body {
+                flex-direction: column;
+                padding: 12px;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                flex-direction: row;
+                border-radius: 22px;
+                padding: 12px 18px;
+            }
+            .nav-list {
+                flex-direction: row;
+                gap: 8px;
+            }
+            .nav-footer {
+                display: none;
+            }
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .fields-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" aria-label="側邊導覽">
+        <div class="brand-logo"><span>.</span>Diet</div>
+        <nav class="nav-list">
+            <a class="nav-pill active" href="#" title="生活習慣評估">⌂</a>
+            <a class="nav-pill" href="#sec-basic" title="基本資料">◔</a>
+            <a class="nav-pill" href="#sec-diet" title="飲食習慣">🥗</a>
+            <a class="nav-pill" href="#sec-life" title="運動作息">⚡</a>
+        </nav>
+        <div class="nav-footer" title="健康生活評估">🌿</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="greeting">
+                <h1>Hello! <span>🌱</span></h1>
+                <p>從日常飲食、運動與作息習慣，預測七級體型與肥胖等級</p>
+            </div>
+        </header>
+
+        <section class="hero-banner">
+            <div>
+                <span class="badge">Random Forest · 14 Features</span>
+                <h2>生活型態與肥胖等級預測</h2>
+                <p>不依賴身高與體重欄位，直接以飲食頻率、飲水、運動與螢幕時間進行模型推論。</p>
+            </div>
+            <div class="hero-chips">
+                <span class="chip">🥗 飲食 6 項</span>
+                <span class="chip">🏃 作息 4 項</span>
+                <span class="chip">📊 7 級機率</span>
+            </div>
+        </section>
+
+        <div class="workspace-grid">
+            <form method="POST" class="card">
+                <div id="sec-basic" class="section-block">
+                    <div class="section-header">
+                        <div class="section-title">基本資料</div>
+                        <span class="section-tag tag-mint">Profile</span>
+                    </div>
+                    <div class="fields-grid">
+                        <div class="field">
+                            <label for="Gender">性別 (Gender)</label>
+                            <span class="hint">生理性別</span>
+                            <select id="Gender" name="Gender" required>
+                                <option value="Female" {% if form_data.get('Gender') == 'Female' %}selected{% endif %}>女性 (Female)</option>
+                                <option value="Male" {% if form_data.get('Gender') == 'Male' %}selected{% endif %}>男性 (Male)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="Age">年齡 (Age)</label>
+                            <span class="hint">單位：歲（10 ~ 100）</span>
+                            <input type="number" id="Age" name="Age" min="10" max="100" step="1"
+                                   value="{{ form_data.get('Age', 22) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="family_history_with_overweight">家族過重病史</label>
+                            <span class="hint">家人是否有體重過重或肥胖</span>
+                            <select id="family_history_with_overweight" name="family_history_with_overweight" required>
+                                <option value="yes" {% if form_data.get('family_history_with_overweight') == 'yes' %}selected{% endif %}>是 (yes)</option>
+                                <option value="no" {% if form_data.get('family_history_with_overweight') == 'no' %}selected{% endif %}>否 (no)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="SMOKE">吸菸習慣 (SMOKE)</label>
+                            <span class="hint">是否有吸菸</span>
+                            <select id="SMOKE" name="SMOKE" required>
+                                <option value="no" {% if form_data.get('SMOKE') == 'no' %}selected{% endif %}>否 (no)</option>
+                                <option value="yes" {% if form_data.get('SMOKE') == 'yes' %}selected{% endif %}>是 (yes)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sec-diet" class="section-block">
+                    <div class="section-header">
+                        <div class="section-title">飲食習慣</div>
+                        <span class="section-tag tag-blue">Nutrition</span>
+                    </div>
+                    <div class="fields-grid">
+                        <div class="field">
+                            <label for="FAVC">高熱量食物 (FAVC)</label>
+                            <span class="hint">是否常吃高熱量食物</span>
+                            <select id="FAVC" name="FAVC" required>
+                                <option value="yes" {% if form_data.get('FAVC') == 'yes' %}selected{% endif %}>是 (yes)</option>
+                                <option value="no" {% if form_data.get('FAVC') == 'no' %}selected{% endif %}>否 (no)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="FCVC">蔬菜攝取頻率 (FCVC)</label>
+                            <span class="hint">1 = 很少 ～ 3 = 每餐皆有</span>
+                            <input type="number" id="FCVC" name="FCVC" min="1" max="3" step="0.1"
+                                   value="{{ form_data.get('FCVC', 2.0) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="NCP">每日主餐次數 (NCP)</label>
+                            <span class="hint">每天正餐數量（1 ～ 4）</span>
+                            <input type="number" id="NCP" name="NCP" min="1" max="4" step="0.5"
+                                   value="{{ form_data.get('NCP', 3.0) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="CAEC">餐間點心頻率 (CAEC)</label>
+                            <span class="hint">正餐之間吃零食的頻率</span>
+                            <select id="CAEC" name="CAEC" required>
+                                <option value="no" {% if form_data.get('CAEC') == 'no' %}selected{% endif %}>從不 (no)</option>
+                                <option value="Sometimes" {% if form_data.get('CAEC', 'Sometimes') == 'Sometimes' %}selected{% endif %}>有時 (Sometimes)</option>
+                                <option value="Frequently" {% if form_data.get('CAEC') == 'Frequently' %}selected{% endif %}>經常 (Frequently)</option>
+                                <option value="Always" {% if form_data.get('CAEC') == 'Always' %}selected{% endif %}>總是 (Always)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="CH2O">每日飲水量 (CH2O)</label>
+                            <span class="hint">1 = <1L、2 = 1~2L、3 = >2L</span>
+                            <input type="number" id="CH2O" name="CH2O" min="1" max="3" step="0.1"
+                                   value="{{ form_data.get('CH2O', 2.0) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="CALC">飲酒頻率 (CALC)</label>
+                            <span class="hint">酒精飲品攝取頻率</span>
+                            <select id="CALC" name="CALC" required>
+                                <option value="no" {% if form_data.get('CALC') == 'no' %}selected{% endif %}>從不 (no)</option>
+                                <option value="Sometimes" {% if form_data.get('CALC', 'Sometimes') == 'Sometimes' %}selected{% endif %}>有時 (Sometimes)</option>
+                                <option value="Frequently" {% if form_data.get('CALC') == 'Frequently' %}selected{% endif %}>經常 (Frequently)</option>
+                                <option value="Always" {% if form_data.get('CALC') == 'Always' %}selected{% endif %}>總是 (Always)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sec-life" class="section-block">
+                    <div class="section-header">
+                        <div class="section-title">運動與日常作息</div>
+                        <span class="section-tag tag-amber">Activity</span>
+                    </div>
+                    <div class="fields-grid">
+                        <div class="field">
+                            <label for="SCC">熱量監控習慣 (SCC)</label>
+                            <span class="hint">是否會紀錄或監控每日熱量</span>
+                            <select id="SCC" name="SCC" required>
+                                <option value="no" {% if form_data.get('SCC') == 'no' %}selected{% endif %}>否 (no)</option>
+                                <option value="yes" {% if form_data.get('SCC') == 'yes' %}selected{% endif %}>是 (yes)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="FAF">每週運動頻率 (FAF)</label>
+                            <span class="hint">0 = 無、1 = 1~2天、2 = 2~4天、3 = 4~5天</span>
+                            <input type="number" id="FAF" name="FAF" min="0" max="3" step="0.1"
+                                   value="{{ form_data.get('FAF', 1.0) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="TUE">電子產品使用時間 (TUE)</label>
+                            <span class="hint">0 = 0~2h、1 = 3~5h、2 = >5h</span>
+                            <input type="number" id="TUE" name="TUE" min="0" max="2" step="0.1"
+                                   value="{{ form_data.get('TUE', 1.0) }}" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="MTRANS">主要交通方式 (MTRANS)</label>
+                            <span class="hint">日常通勤或移動方式</span>
+                            <select id="MTRANS" name="MTRANS" required>
+                                <option value="Public_Transportation" {% if form_data.get('MTRANS', 'Public_Transportation') == 'Public_Transportation' %}selected{% endif %}>大眾運輸 (Public Transportation)</option>
+                                <option value="Walking" {% if form_data.get('MTRANS') == 'Walking' %}selected{% endif %}>步行 (Walking)</option>
+                                <option value="Automobile" {% if form_data.get('MTRANS') == 'Automobile' %}selected{% endif %}>汽車 (Automobile)</option>
+                                <option value="Motorbike" {% if form_data.get('MTRANS') == 'Motorbike' %}selected{% endif %}>機車 (Motorbike)</option>
+                                <option value="Bike" {% if form_data.get('MTRANS') == 'Bike' %}selected{% endif %}>腳踏車 (Bike)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">開始分析與預測 →</button>
+            </form>
+
+            <aside class="card">
+                {% if prediction %}
+                <div class="result-dark-card">
+                    <div class="eyebrow">Prediction Result</div>
+                    <div class="main-result">{{ prediction }}</div>
+                    <p class="sub-note">以下為模型針對各體型等級的預測機率分佈</p>
+                </div>
+
+                <div class="prob-list">
+                    {% for item in probabilities %}
+                    <div class="prob-item {% if item.is_top %}top{% endif %}">
+                        <div class="prob-meta">
+                            <span class="prob-label">{{ item.label }}</span>
+                            <span class="prob-pct">{{ item.pct }}%</span>
+                        </div>
+                        <div class="prob-track">
+                            <div class="prob-fill" data-pct="{{ item.pct }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="result-dark-card">
+                    <div class="eyebrow">Daily Analytics</div>
+                    <div class="main-result">等待預測結果</div>
+                    <p class="sub-note">填寫左側生活習慣表單並送出，即可查看七級體型機率。</p>
+                </div>
+
+                <div class="empty-state">
+                    <div class="empty-badge">Ready</div>
+                    <p>調整飲食、運動或交通方式後點擊「開始分析與預測」，結果會顯示在這裡。</p>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        document.querySelectorAll(".prob-fill[data-pct]").forEach((el) => {
+            const val = Math.max(0, Math.min(100, parseFloat(el.dataset.pct) || 0));
+            el.style.width = `${val}%`;
+        });
+    </script>
+</body>
+</html>
