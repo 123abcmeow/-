@@ -4,10 +4,11 @@ from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-# 載入包含前處理 (OneHotEncoder + StandardScaler) 的模型 Pipeline
-model = joblib.load("Obesity-RF.pkl")
+# 載入 obesity_pipeline.py 第 7 步存下的二分類模型
+# （Pipeline 內含 OneHotEncoder + StandardScaler + LogisticRegression(class_weight="balanced")）
+model = joblib.load("Obesity-Risk.pkl")
 
-# 與 obesity_pipeline.py 完全一致的欄位順序
+# 與 obesity_pipeline.py 完全一致的欄位（不含 Height / Weight）
 NUM_COLS = ["Age", "FCVC", "NCP", "CH2O", "FAF", "TUE"]
 CAT_COLS = [
     "Gender",
@@ -21,27 +22,15 @@ CAT_COLS = [
 ]
 FEATURES = NUM_COLS + CAT_COLS
 
-# 英文類別對應中文說明
-LABEL_MAP = {
-    "Insufficient_Weight": "體重過輕 (Insufficient Weight)",
-    "Normal_Weight": "正常體重 (Normal Weight)",
-    "Overweight_Level_I": "過重第一級 (Overweight Level I)",
-    "Overweight_Level_II": "過重第二級 (Overweight Level II)",
-    "Obesity_Type_I": "肥胖第一型 (Obesity Type I)",
-    "Obesity_Type_II": "肥胖第二型 (Obesity Type II)",
-    "Obesity_Type_III": "肥胖第三型 (Obesity Type III)",
-}
+# 判斷「有風險」的機率門檻（pipeline 最後也是用 0.5）
+THRESHOLD = 0.5
 
-# 類別順序（方便在畫面上依輕到重排列機率）
-ORDER = [
-    "Insufficient_Weight",
-    "Normal_Weight",
-    "Overweight_Level_I",
-    "Overweight_Level_II",
-    "Obesity_Type_I",
-    "Obesity_Type_II",
-    "Obesity_Type_III",
-]
+# Risk 欄位：0 = 體重過輕或正常，1 = 過重或肥胖
+LABEL_MAP = {
+    0: "無過重 / 肥胖風險 (Not at risk)",
+    1: "有過重 / 肥胖風險 (At risk)",
+}
+ORDER = [0, 1]
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -63,21 +52,19 @@ def index():
 
         df_input = pd.DataFrame([input_row], columns=FEATURES)
 
-        # 進行預測
-        pred_raw = model.predict(df_input)[0]
-        prediction_label = LABEL_MAP.get(pred_raw, pred_raw)
-
-        # 取得各類別預測機率
+        # 取得「有風險 (1)」的機率，再用門檻判斷
         proba_raw = model.predict_proba(df_input)[0]
         proba_dict = dict(zip(model.classes_, proba_raw))
+        p_risk = proba_dict[1]
+        pred = 1 if p_risk >= THRESHOLD else 0
+        prediction_label = LABEL_MAP[pred]
 
         for cls in ORDER:
-            pct = round(proba_dict.get(cls, 0) * 100, 1)
             probabilities.append({
                 "key": cls,
                 "label": LABEL_MAP[cls],
-                "pct": pct,
-                "is_top": (cls == pred_raw),
+                "pct": round(proba_dict[cls] * 100, 1),
+                "is_top": (cls == pred),
             })
 
     return render_template(
@@ -85,8 +72,10 @@ def index():
         prediction=prediction_label,
         probabilities=probabilities,
         form_data=form_data,
+        threshold=THRESHOLD,
     )
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # host="0.0.0.0" 讓 GitHub Codespaces 的轉發埠可以連進來
+    app.run(host="0.0.0.0", port=5000, debug=True)

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.Diet — 肥胖等級預測儀表板</title>
+    <title>.Diet — 過重 / 肥胖風險預測儀表板</title>
     <style>
         :root {
             --sidebar-bg: #1f252c;
@@ -15,6 +15,7 @@
             --soft-blue: #e1f1fa;
             --soft-amber: #fff0c7;
             --grad-accent: linear-gradient(135deg, #a8e063 0%, #7be0c3 55%, #8fd3fe 100%);
+            --grad-warn: linear-gradient(135deg, #ffd36e 0%, #ffab70 100%);
             --text-main: #1f252c;
             --text-sub: #6c7683;
             --border-light: #e9eef2;
@@ -311,7 +312,7 @@
             box-shadow: 0 12px 26px rgba(123, 224, 195, 0.45);
         }
 
-        /* 右側結果卡片（模仿 Daily activity 深色卡 + 機率條） */
+        /* 右側結果卡片（深色卡 + 機率條） */
         .result-dark-card {
             background: var(--sidebar-bg);
             color: #ffffff;
@@ -333,6 +334,11 @@
             font-size: 1.35rem;
             font-weight: 700;
             color: #c8f582;
+        }
+
+        /* 判定為「有風險」時改成橘黃色提醒 */
+        .result-dark-card.at-risk .main-result {
+            color: #ffc46b;
         }
 
         .result-dark-card .sub-note {
@@ -357,6 +363,11 @@
         .prob-item.top {
             background: var(--soft-lime);
             border-color: #bce47d;
+        }
+
+        .prob-item.top.risk {
+            background: var(--soft-amber);
+            border-color: #f3cf74;
         }
 
         .prob-meta {
@@ -389,7 +400,12 @@
             color: #2f5a12;
         }
 
+        .prob-item.top.risk .prob-pct {
+            color: #7a4d00;
+        }
+
         .prob-track {
+            position: relative;
             width: 100%;
             height: 8px;
             background: #e6ecf0;
@@ -407,6 +423,27 @@
 
         .prob-item.top .prob-fill {
             background: var(--grad-accent);
+        }
+
+        .prob-item.top.risk .prob-fill {
+            background: var(--grad-warn);
+        }
+
+        /* 機率條上的門檻刻度線 */
+        .threshold-mark {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--sidebar-bg);
+            opacity: 0.55;
+        }
+
+        .model-note {
+            margin: 16px 0 0;
+            font-size: 0.76rem;
+            line-height: 1.6;
+            color: var(--text-sub);
         }
 
         .empty-state {
@@ -459,6 +496,9 @@
     </style>
 </head>
 <body>
+    {% set threshold_pct = ((threshold or 0.5) * 100) | round(0) | int %}
+    {% set at_risk = probabilities | selectattr("key", "equalto", 1) | selectattr("is_top") | list | length > 0 %}
+
     <aside class="sidebar" aria-label="側邊導覽">
         <div class="brand-logo"><span>.</span>Diet</div>
         <nav class="nav-list">
@@ -474,20 +514,21 @@
         <header class="topbar">
             <div class="greeting">
                 <h1>Hello! <span>🌱</span></h1>
-                <p>從日常飲食、運動與作息習慣，預測七級體型與肥胖等級</p>
+                <p>從日常飲食、運動與作息習慣，評估是否有過重或肥胖的風險</p>
             </div>
         </header>
 
         <section class="hero-banner">
             <div>
-                <span class="badge">Random Forest · 14 Features</span>
-                <h2>生活型態與肥胖等級預測</h2>
-                <p>不依賴身高與體重欄位，直接以飲食頻率、飲水、運動與螢幕時間進行模型推論。</p>
+                <span class="badge">Logistic Regression (balanced) · 14 Features</span>
+                <h2>生活型態與過重 / 肥胖風險預測</h2>
+                <p>不使用身高與體重欄位，只以飲食頻率、飲水、運動與螢幕時間判斷「無風險 / 有風險」兩類。</p>
             </div>
             <div class="hero-chips">
                 <span class="chip">🥗 飲食 6 項</span>
                 <span class="chip">🏃 作息 4 項</span>
-                <span class="chip">📊 7 級機率</span>
+                <span class="chip">⚖️ 2 類風險機率</span>
+                <span class="chip">🎯 門檻 {{ threshold_pct }}%</span>
             </div>
         </section>
 
@@ -577,7 +618,7 @@
 
                         <div class="field">
                             <label for="CH2O">每日飲水量 (CH2O)</label>
-                            <span class="hint">1 = <1L、2 = 1~2L、3 = >2L</span>
+                            <span class="hint">1 = &lt;1L、2 = 1~2L、3 = &gt;2L</span>
                             <input type="number" id="CH2O" name="CH2O" min="1" max="3" step="0.1"
                                    value="{{ form_data.get('CH2O', 2.0) }}" required>
                         </div>
@@ -619,7 +660,7 @@
 
                         <div class="field">
                             <label for="TUE">電子產品使用時間 (TUE)</label>
-                            <span class="hint">0 = 0~2h、1 = 3~5h、2 = >5h</span>
+                            <span class="hint">0 = 0~2h、1 = 3~5h、2 = &gt;5h</span>
                             <input type="number" id="TUE" name="TUE" min="0" max="2" step="0.1"
                                    value="{{ form_data.get('TUE', 1.0) }}" required>
                         </div>
@@ -643,30 +684,41 @@
 
             <aside class="card">
                 {% if prediction %}
-                <div class="result-dark-card">
-                    <div class="eyebrow">Prediction Result</div>
+                <div class="result-dark-card {% if at_risk %}at-risk{% endif %}">
+                    <div class="eyebrow">Risk Prediction</div>
                     <div class="main-result">{{ prediction }}</div>
-                    <p class="sub-note">以下為模型針對各體型等級的預測機率分佈</p>
+                    <p class="sub-note">
+                        「有風險」機率 ≥ {{ threshold_pct }}% 即判定為有過重 / 肥胖風險。
+                        {% if at_risk %}建議多留意飲食與運動習慣。{% else %}目前的生活習慣風險較低，繼續保持！{% endif %}
+                    </p>
                 </div>
 
                 <div class="prob-list">
                     {% for item in probabilities %}
-                    <div class="prob-item {% if item.is_top %}top{% endif %}">
+                    <div class="prob-item {% if item.is_top %}top{% endif %} {% if item.key == 1 %}risk{% endif %}">
                         <div class="prob-meta">
                             <span class="prob-label">{{ item.label }}</span>
                             <span class="prob-pct">{{ item.pct }}%</span>
                         </div>
                         <div class="prob-track">
                             <div class="prob-fill" data-pct="{{ item.pct }}"></div>
+                            {% if item.key == 1 %}
+                            <div class="threshold-mark" style="left: {{ threshold_pct }}%;" title="判斷門檻 {{ threshold_pct }}%"></div>
+                            {% endif %}
                         </div>
                     </div>
                     {% endfor %}
                 </div>
+
+                <p class="model-note">
+                    模型：Logistic Regression（class_weight="balanced"），以 498 筆真實問卷資料訓練。
+                    「有風險」指過重（Overweight）或肥胖（Obesity）。結果僅供參考，不能取代醫療評估。
+                </p>
                 {% else %}
                 <div class="result-dark-card">
                     <div class="eyebrow">Daily Analytics</div>
                     <div class="main-result">等待預測結果</div>
-                    <p class="sub-note">填寫左側生活習慣表單並送出，即可查看七級體型機率。</p>
+                    <p class="sub-note">填寫左側生活習慣表單並送出，即可查看過重 / 肥胖風險機率。</p>
                 </div>
 
                 <div class="empty-state">
