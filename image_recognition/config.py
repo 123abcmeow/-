@@ -26,8 +26,30 @@ MODEL_DIR = ROOT / "models"
 MOBILENET_MODEL_PATH = MODEL_DIR / "food101_mobilenetv2.keras"   # 02 產生：MobileNetV2 版(照片 → 101 類機率)
 EFFNET_MODEL_PATH = MODEL_DIR / "food101_effnetb0.keras"         # 05 產生：EfficientNetB0 版
 EFFNET_FEATURE_CACHE = DATA_HOME / "features" / "food101_effnetb0_cc_f16.npz"   # 05 抽好的特徵(裁正方形)
-MODEL_PATH = EFFNET_MODEL_PATH                      # ← image_module 實際使用的模型(05:驗證集 EfficientNetB0 67.3% > MobileNetV2 58.1%)
-CLASSES_JSON = MODEL_DIR / "classes.json"           # 模型輸出的類別順序(image_module 用，不需要下載 Food-101)
+CLASSES_JSON = MODEL_DIR / "classes.json"           # 101 類模型的輸出順序(02 產生)
+
+# ----- 台灣菜(Taiwanese Food-101，Kaggle kuantinglai/taiwanese-food-101)-----
+TW_DIR = DATA_HOME / "raw" / "tw_food_101"          # 解壓後的資料夾(含 train/、tw_food_101_train.csv)
+TW_CLASS_NAMES_CSV = DATA_DIR / "tw_class_names_zh.csv"     # 101 道台灣菜中文名(待人工確認)
+TW_SPLITS_CSV = DATA_DIR / "tw_splits.csv"          # 06 產生：官方測試集沒有答案，從官方訓練集切 train/val/test
+TW_NUTRITION_MAPPING_CSV = DATA_DIR / "tw_nutrition_mapping.csv"   # 台灣菜 → 衛福部食品營養成分資料庫(TFND)
+TW_TFND_RAW_CSV = DATA_DIR / "tw_tfnd_raw.csv"      # 從 TFND 抓下來的原始數值(含網址)
+TW_CFS_RAW_CSV = DATA_DIR / "tw_cfs_raw.csv"        # 從香港食物安全中心營養資料查詢系統抓下來的數值(TFND 沒有的菜)
+TW_NYCU_RAW_CSV = DATA_DIR / "tw_nycu_raw.csv"      # 陽明交大總務處公告的餐廳營養分析表(營養師以衛福部資料計算，每品項有總重與四項營養)
+TW_FATSECRET_RAW_CSV = DATA_DIR / "tw_fatsecret_raw.csv"   # fatsecret 通用條目(非官方網路營養資料庫；前面都沒有的菜)
+TW_FEATURE_CACHE = DATA_HOME / "features" / "tw_effnetb0_cc_f16.npz"
+COMBINED_MODEL_PATH = MODEL_DIR / "food_tw_effnetb0.keras"        # 06 產生：Food-101 + 台灣菜
+COMBINED_CLASSES_JSON = MODEL_DIR / "classes_combined.json"
+TW_MERGE = {"hot_sour_soup": "hot_and_sour_soup",   # 兩個資料集重複的菜 → 合併成同一類(實驗 B、C)
+            "potsticker": "gyoza"}
+NUTRITION_COMBINED_CSV = DATA_DIR / "nutrition_combined.csv"     # 07 產生：200 道菜的營養(Food-101 用 FNDDS、台灣菜用 TFND)
+
+# ===== image_module 實際使用的檔案 =====
+# 05:EfficientNetB0 比 MobileNetV2 準(驗證集 67.3% vs 58.1%)；06:加入台灣菜(實驗 B，200 類)
+MODEL_PATH = COMBINED_MODEL_PATH                    # 舊的 101 類版本：EFFNET_MODEL_PATH + CLASSES_JSON + NUTRITION_CSV
+MODULE_CLASSES_JSON = COMBINED_CLASSES_JSON
+MODULE_NUTRITION_CSV = NUTRITION_COMBINED_CSV
+
 FIGURE_DIR = ROOT / "figures"
 RESULT_DIR = ROOT / "results"
 RESULTS_JSON = RESULT_DIR / "results.json"
