@@ -1,4 +1,4 @@
-# Food-101(101 道菜)+ USDA 營養：VSCode 互動視窗(Interactive Window)版
+# 200 道菜(Food-101 + 台灣菜)+ 營養：VSCode 互動視窗(Interactive Window)版
 # 用法：右上角核心選 .venv(Python 3.11,不是 3.14)→ 從第一格開始按「Run Cell」
 # 換照片：改「步驟 2」的 PHOTO(本機路徑或圖片網址都可以),再按那一格的 Run Cell
 
@@ -54,7 +54,9 @@ def show(img, r, cands=None):
     plt.figure(figsize=(5, 4)); plt.imshow(img); plt.axis("off"); plt.title(title, fontsize=10); plt.show()
     df = pd.DataFrame(r["foods"])[["name", "grams", "kcal", "protein_g", "fat_g", "carb_g"]]
     df.columns = ["菜名", "公克", "熱量", "蛋白質", "脂肪", "碳水"]
-    print(df.to_string(index=False))
+    print(df.to_string(index=False, na_rep="-"))
+    if r["no_nutrition"]:
+        print("沒有營養資料、不計入合計：" + "、".join(r["no_nutrition"]) + "(有每 100 g 資料的菜，填公克數後 compute_nutrition() 就算得出來)")
     if cands:
         print("\n前幾名候選：" + "、".join(f"{c['name']} {c['confidence']:.0%}" for c in cands))
 
@@ -64,7 +66,7 @@ print("data/my_photos 裡的照片：", [p.name for p in photos] or "(沒有)")
 
 # %% 步驟 2:辨識一張照片(換照片就改 PHOTO,再跑這一格)
 PHOTO = photos[0] if photos else next((cfg.FOOD101_DIR / "images" / "pork_chop").glob("*.jpg"), None)
-PHOTO = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1JAFEBkF1A2Ossb3zV9ZSwhi26H2g4UVsdlURr9p6yA&s=10"                # ← 或圖片網址(圖片上按右鍵 →「複製圖片網址」)
+PHOTO = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc8Qf2yBfm3IrrUvk9OSvy26J63tJdkFjSXrMAvucocA&s=10"                # ← 或圖片網址(圖片上按右鍵 →「複製圖片網址」)
 
 img = load_photo(PHOTO)
 t0 = time.time()
@@ -74,10 +76,10 @@ print(f"辨識 {time.time() - t0:.2f} 秒")
 show(img, result, cands)
 
 # %% 步驟 3:模擬使用者修改 → compute_nutrition() 重算
-# 例 1:份量改成 1.5 份
+# 例 1:份量改成 1.5 份(沒有每份重量的菜改成 200 g)
 foods = [dict(f) for f in result["foods"]]
-foods[0]["grams"] = round(foods[0]["grams"] * 1.5)
-print("份量 1.5 倍：", compute_nutrition(foods)["total"])
+foods[0]["grams"] = round(foods[0]["grams"] * 1.5) if foods[0]["grams"] else 200
+print(f"份量改成 {foods[0]['grams']} g:", compute_nutrition(foods)["total"])
 
 # 例 2:模型認錯了，使用者改選第 2 名候選
 if len(cands) > 1:

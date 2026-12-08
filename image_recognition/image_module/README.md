@@ -1,11 +1,15 @@
-# image_module — 101 道菜影像辨識 + USDA 營養
+# image_module — 200 道菜影像辨識 + 營養(Food-101 + 台灣菜)
 
-一張餐點照片 → 這是哪一道菜(Food-101 的 101 道菜)、一份的熱量與三大營養素(USDA FNDDS)。
-給 **網頁組(Gradio)** 和 **肥胖判斷組** 直接 import 使用。
+一張餐點照片 → 這是哪一道菜(Food-101 的 101 道 + Taiwanese Food-101 的台灣菜，合併重複後共 200 道)、一份的熱量與三大營養素。
+營養來源：Food-101 用 **USDA FNDDS**；台灣菜優先用 **衛福部食品營養成分資料庫(TFND)**，TFND 沒有的再用 **香港食物安全中心營養資料查詢系統**、**陽明交大餐廳營養分析表**，再沒有的用 **fatsecret**(非官方)。每道菜的出處在 `data/nutrition_combined.csv` 的 `source`。
+給 **網頁組** 和 **肥胖判斷組** 直接 import 使用。
 
-> 和舊版(`food_project` 的 image_module)**介面完全相同**：`recognize()`、`compute_nutrition()` 的回傳格式不變。
-> 差別：只有菜名路線(`route` 永遠是 `"dish"`)、從 10 道菜擴充到 101 道、營養改用 USDA FNDDS(每道菜都查得到出處)。
-> 另外多了幾個選用函式：`candidates()`、`list_foods()`、`food_from_name()`。
+> **加入台灣菜後的改變(請看第 2 節)**
+> - 多了 `foods[].has_nutrition` 與最外層的 `no_nutrition`
+> - 部分台灣菜沒有營養資料：`kcal` / `protein_g` / `fat_g` / `carb_g` 是 `None`(有些連 `grams` 也是 `None`)，`total` 只加總有資料的菜
+> - 200 道菜中 **142 道**有完整營養(Food-101 101 道 + 台灣菜 41 道)；台灣菜 19 道缺份量、39 道營養待補
+>
+> 其他和之前相同：`route` 永遠是 `"dish"`；選用函式 `candidates()`、`list_foods()`、`food_from_name()`。
 
 ---
 
@@ -25,10 +29,10 @@ result = recognize(Image.open("lunch.jpg"))
 print(result["total"]["kcal"])
 ```
 
-- 不需要下載 Food-101、不需要網路；用到的檔案都在專案裡：
-  `models/food101_effnetb0.keras`、`models/classes.json`、`data/nutrition.csv`
-- 模型：EfficientNetB0 + Keras 輸出層，測試集 top-1 準確率 73.2%、top-3 88.0%；載入約 12 秒，之後每張約 0.6 秒(CPU)
-- Gradio 圖片元件請設 `gr.Image(type="pil")`
+- 不需要下載資料集、不需要網路；用到的檔案都在專案裡：
+  `models/food_tw_effnetb0.keras`、`models/classes_combined.json`、`data/nutrition_combined.csv`
+- 模型：EfficientNetB0 + Keras 輸出層(200 類)，測試集 top-1 73.0%、top-3 87.5%(Food-101 照片 72.5%、台灣菜照片 77.0%)；載入約 13 秒，之後每張約 0.4~0.6 秒(CPU)
+- 網頁收到的上傳檔案用 `Image.open(...)` 讀成 PIL.Image 再傳進來(Gradio 請設 `gr.Image(type="pil")`)
 - 照片會先裁成中間的正方形再辨識(直式照片不會被壓扁)；菜請盡量放在照片中間
 
 ---
@@ -39,14 +43,23 @@ print(result["total"]["kcal"])
 {
     "route": "dish",
     "foods": [
-        {"name": "豬排", "name_en": "pork chop", "confidence": 0.81, "grams": 120,
-         "kcal": 219.6, "protein_g": 33.0, "fat_g": 9.1, "carb_g": 0.0},
+        {"name": "蚵仔煎", "name_en": "oyster omelet", "confidence": 0.99, "grams": 230,
+         "kcal": 439.3, "protein_g": 11.3, "fat_g": 23.9, "carb_g": 45.3, "has_nutrition": True},
     ],
-    "total": {"kcal": 219.6, "protein_g": 33.0, "fat_g": 9.1, "carb_g": 0.0},
+    "total": {"kcal": 439.3, "protein_g": 11.3, "fat_g": 23.9, "carb_g": 45.3},
     "uncertain": [],
+    "no_nutrition": [],
 }
 ```
-(營養是 `data/nutrition.csv` 裡豬排一份的實際值；confidence 只是範例)
+沒有每份重量的菜(例如牛肉麵；使用者輸入公克數後 `compute_nutrition()` 就算得出來)：
+```python
+{"route": "dish",
+ "foods": [{"name": "牛肉麵", "name_en": "beef noodles", "confidence": 0.99, "grams": None,
+            "kcal": None, "protein_g": None, "fat_g": None, "carb_g": None, "has_nutrition": False}],
+ "total": {"kcal": 0.0, "protein_g": 0.0, "fat_g": 0.0, "carb_g": 0.0},
+ "uncertain": [], "no_nutrition": ["牛肉麵"]}
+```
+(營養是 `data/nutrition_combined.csv` 的實際值；confidence 只是範例)
 
 | 欄位 | 型別 | 單位 | 意思 |
 |---|---|---|---|
@@ -55,12 +68,18 @@ print(result["total"]["kcal"])
 | `foods[].name` | str | — | 中文菜名(常見譯名，待人工確認) |
 | `foods[].name_en` | str | — | 英文菜名，**是查營養的鍵，請不要修改**(要換菜請用 `food_from_name()`) |
 | `foods[].confidence` | float | 0~1 | 模型信心度；使用者手動選的菜是 1.0 |
-| `foods[].grams` | int | 公克 | 份量，預設為 USDA FNDDS 的標準一份 |
-| `foods[].kcal` / `protein_g` / `fat_g` / `carb_g` | float | 大卡 / 公克 | 熱量、蛋白質、脂肪、碳水 |
-| `total` | dict | 同上 | 全部加總 |
+| `foods[].grams` | int 或 None | 公克 | 份量，預設為一份(FNDDS 標準一份 / TFND 每單位重)；沒有每份重量的菜是 `None` |
+| `foods[].kcal` / `protein_g` / `fat_g` / `carb_g` | float 或 None | 大卡 / 公克 | 熱量、蛋白質、脂肪、碳水；沒有資料時是 `None` |
+| `foods[].has_nutrition` | bool | — | 這道菜有沒有算出營養 |
+| `total` | dict | 同上 | **只加總 `has_nutrition` 為 True 的菜** |
 | `uncertain` | list[str] | — | 信心度 < `CONF_THRESHOLD`(0.5)的菜名，請網頁顯示「請確認」 |
+| `no_nutrition` | list[str] | — | 沒有營養資料的菜名，請網頁顯示「這道菜暫時沒有營養資料」 |
 
-數值四捨五入到小數 1 位；`grams` 是整數；沒有鈉、糖、纖維。
+沒有營養資料分兩種(見 `data/nutrition_combined.csv` 的 `status`)：
+- **缺份量**(19 道，例如鹽酥雞、臭豆腐、小籠包、肉粽、蘿蔔糕)：有每 100 g 營養，沒有每份重量 → 使用者輸入公克數後，`compute_nutrition()` 就會算出營養
+- **待補**(39 道，例如大腸包小腸、麻油雞、薑母鴨、胡椒餅)：四個來源都查不到可用的資料，填公克數也是 `None`
+
+數值四捨五入到小數 1 位；`grams` 是整數或 None；沒有鈉、糖、纖維。
 
 ---
 
@@ -71,7 +90,7 @@ print(result["total"]["kcal"])
 ```python
 r = recognize(img)
 foods = r["foods"]
-foods[0]["grams"] = 180                                  # 改份量
+foods[0]["grams"] = 180                                  # 改份量(缺份量的菜也是這樣補公克數)
 foods = [food_from_name("pork chop")]                    # 認錯了，換成豬排(一份)
 foods.append(food_from_name("french fries", grams=60))   # 多加一道
 new = compute_nutrition(foods)
@@ -83,8 +102,8 @@ new = compute_nutrition(foods)
 
 | 函式 | 回傳 | 用途 |
 |---|---|---|
-| `candidates(image, k=3)` | 前 k 名候選菜(格式同 foods 的一筆) | 101 道菜容易認錯，讓使用者從前幾名挑 |
-| `list_foods()` | `[{"name_en", "name", "portion_g", "kcal"}, ...]`(101 道) | 下拉選單 |
+| `candidates(image, k=3)` | 前 k 名候選菜(格式同 foods 的一筆) | 200 道菜容易認錯，讓使用者從前幾名挑 |
+| `list_foods()` | `[{"name_en", "name", "portion_g", "kcal", "has_nutrition"}, ...]`(200 道；沒有資料的是 None) | 下拉選單 |
 | `food_from_name(name_en, grams=None)` | 一筆 foods 項目 | 使用者選了別道菜 |
 | `recognizer.preload()` | — | 先載入模型 |
 
@@ -103,6 +122,7 @@ C:\projects\food_project\.venv\Scripts\python image_module\demo_app.py         #
 ## 6. 準確度與限制
 
 準確率等數字見專案 `README.md` 與 `results/results.json`。
-- Food-101 只有這 101 道菜，大多是西式料理；台灣便當、一盒多樣菜會被硬說成其中一道 → 請用 `candidates()` / 下拉選單讓使用者修正
-- 份量用 USDA 標準一份；部分菜的標準份量偏小(例如水餃 3 顆、起司 1 片)，見 `data/fndds_mapping.csv` 的 note
-- 16 道菜 FNDDS 沒有同名食物，用最接近的代替(`data/nutrition.csv` 的 `match` = 近似)
+- 只認得這 200 道菜；便當、一盒多樣菜會被硬說成其中一道 → 請用 `candidates()` / 下拉選單讓使用者修正
+- 加入台灣菜後，有些照片反而被認成相似的台灣菜(例：一張直式拉麵照被認成涼麵 63%，拉麵排第 4)；長得像的燉湯、鍋物也常互相認錯(羊肉爐 ↔ 薑母鴨、小籠包 → 水餃)
+- 份量用 FNDDS 標準一份 / TFND 每單位重；部分份量偏小(水餃 3 顆、湯圓 1 顆、貢丸 1 粒)，使用者需自行調整
+- 營養「近似」的菜是用最接近的食物代替(原因寫在 `data/nutrition_combined.csv` 的 note)；台灣菜中文名與對應都待人工確認
