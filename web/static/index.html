@@ -127,7 +127,7 @@ table.macro button{background:none;border:0;color:var(--muted);cursor:pointer;fo
         <dl class="facts" id="advFacts"></dl>
         <div class="tablewrap"><table class="macro" id="advTable"></table></div>
         <ul class="reasons" id="advReasons"></ul>
-        <p class="mock">每日代謝以 Mifflin-St Jeor 公式搭配運動量估算，依體型預測表單填的性別與運動頻率計算，仍有個體誤差。三大營養素比例採衛福部建議（蛋白質 10–20%、脂質 20–30%、醣類 50–60%）；減脂 −15%、增肌 +10% 與各項判斷門檻為自訂假設，只看占比時，偏離建議範圍超過 5 個百分點為留意、超過 15 個百分點為建議調整。可在程式的 RULES 調整。</p>
+        <p class="mock">每日代謝以 Mifflin-St Jeor 公式搭配運動量估算，依體型預測表單填的性別與運動頻率計算，仍有個體誤差。三大營養素比例採衛福部建議（蛋白質 10–20%、脂質 20–30%、醣類 50–60%）；減脂 −15%、增肌 +10% 與各項判斷門檻為自訂假設，只看占比時，偏離建議範圍超過 5 個百分點為留意、超過 15 個百分點為建議調整；預測為有風險者改為蛋白質下限 15%、超過 3 個百分點即留意。可在程式的 RULES 調整。</p>
       </div>
     </div>
   </section>
@@ -182,6 +182,7 @@ const RULES = {
   kcalOk:.35, kcalCaution:.45,    // 單餐熱量占每日目標的比例
   macroOk:.40, macroCaution:.55,  // 單餐營養素克數占每日上限的比例
   bulkProteinMin:.8,              // 增肌時，單餐蛋白質至少達「每日上限÷3」的比例
+  atRisk:{proteinMin:.15, tol:.03},  // 預測為有風險者、只看占比時採較嚴格標準（自訂假設）
   ratioTol:.05, ratioCaution:.15,  // 只看占比時，偏離建議範圍的幅度（0.05 = 5 個百分點）
   dayOver:1.1  // 今日累計超過目標的倍數視為明顯偏高
 };
@@ -247,16 +248,18 @@ function renderAdvice(){
   }else{
     reasons.push("未填寫身高體重，只依這餐三大營養素的熱量占比，對照衛福部建議範圍判斷；無法評估熱量是否適量。");
     rows = [];
+    const risk = ob.risk === 1, tol = risk ? RULES.atRisk.tol : RULES.ratioTol;
     for(const k in RULES.macro){
-      const [lo,hi] = RULES.macro[k], r = en[k]/et;
+      let [lo,hi] = RULES.macro[k]; const r = en[k]/et;
+      if(risk && k === "protein") lo = Math.max(lo, RULES.atRisk.proteinMin);
       const d = r > hi ? r-hi : r < lo ? lo-r : 0, dir = r > hi ? "高" : "低";
       let st = "符合";
-      if(d > 0) st = (d > RULES.ratioTol ? "" : "略") + "偏" + dir;
-      if(d > RULES.ratioCaution) up(2); else if(d > RULES.ratioTol) up(1);
-      if(d > RULES.ratioTol) reasons.push(NAMES[k] + "占這餐熱量的 " + pct(r) + "，建議範圍為 " + pct(lo) + "–" + pct(hi) + "，" + (d > RULES.ratioCaution ? "明顯" : "") + "偏" + dir + "。");
+      if(d > 0) st = (d > tol ? "" : "略") + "偏" + dir;
+      if(d > RULES.ratioCaution) up(2); else if(d > tol) up(1);
+      if(d > tol) reasons.push(NAMES[k] + "占這餐熱量的 " + pct(r) + "，建議範圍為 " + pct(lo) + "–" + pct(hi) + "，" + (d > RULES.ratioCaution ? "明顯" : "") + "偏" + dir + "。");
       rows.push("<tr><td>" + NAMES[k] + "</td><td>" + pct(lo) + "–" + pct(hi) + "</td><td>" + pct(r) + "</td><td>" + st + "</td></tr>");
     }
-    if(ob.risk === 1) reasons.push("體型預測為「有過重／肥胖風險」；填寫身高體重並勾選減脂，可進一步估算每日熱量目標。");
+    if(risk) reasons.push("體型預測為「有過重／肥胖風險」，採較嚴格標準：蛋白質下限提高為 " + pct(RULES.atRisk.proteinMin) + "，偏離超過 " + Math.round(tol*100) + " 個百分點即提醒（自訂假設，非衛福部數值）。填寫身高體重並勾選減脂，可進一步估算每日熱量目標。");
     if(level === 0) reasons.push("三大營養素占比都在建議範圍內（或僅略有偏離）。");
     facts = [["這餐熱量", kcal + " 大卡"]];
     head = "<tr><th>營養素</th><th>建議占比</th><th>這餐占比</th><th>狀態</th></tr>";
@@ -398,9 +401,9 @@ const OB = [
 ];
 $("obFields").innerHTML = OB.map(([t,fs]) => `<h3 class="sec">${t}</h3><div class="grid">` + fs.map(f =>
   `<div class="field"><label for="${f.k}">${f.l}</label>` +
-  (f.o ? `<select id="${f.k}" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit">` +
-         f.o.map(([v,n]) => `<option value="${v}"${v===f.d ? " selected" : ""}>${n}</option>`).join("") + "</select>"
-       : `<input id="${f.k}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="${f.d}">`) +
+  (f.o ? `<select id="${f.k}" required style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit">` +
+         `<option value="" selected disabled>請選擇</option>` + f.o.map(([v,n]) => `<option value="${v}">${n}</option>`).join("") + "</select>"
+       : `<input id="${f.k}" type="number" min="${f.min}" max="${f.max}" step="${f.step}" value="" required placeholder="例如 ${f.d}">`) +
   (f.h ? `<small>${f.h}</small>` : "") + "</div>").join("") + "</div>").join("");
 
 $("form").addEventListener("submit", async e => {
@@ -408,8 +411,9 @@ $("form").addEventListener("submit", async e => {
   const d = {};
   for(const [, fs] of OB) for(const f of fs){
     const el = $(f.k);
-    if(f.o){ d[f.k] = el.value; continue; }
+    if(f.o){ if(!el.value){ $("errOb").textContent = "請選擇" + f.l + "。"; el.focus(); return; } d[f.k] = el.value; continue; }
     const v = parseFloat(el.value);
+    if(el.value.trim()===""){ $("errOb").textContent = "請填寫" + f.l + "。"; el.focus(); return; }
     if(Number.isNaN(v) || v < f.min || v > f.max){ $("errOb").textContent = f.l + "需介於 " + f.min + " 到 " + f.max + "。"; el.focus(); return; }
     d[f.k] = v;
   }
