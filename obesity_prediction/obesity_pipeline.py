@@ -4,6 +4,8 @@
 # 需要套件：pandas numpy scikit-learn matplotlib seaborn joblib
 # 所有圖存到 figures/，最後的二分類模型存成 Obesity-Risk.pkl
 # （這一份取代之前的 obesity_model.py 與 obesity_eda.py）
+#
+# 修正版：標 [修正] 的地方是這次改過的，原因寫在旁邊
 
 # %% 0. import modules
 import os
@@ -23,10 +25,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import (confusion_matrix, accuracy_score, recall_score, precision_score,
-                             f1_score, classification_report, log_loss, roc_curve, roc_auc_score,
-                             precision_recall_curve)
+                             f1_score, classification_report, log_loss, roc_curve, roc_auc_score)
 
-warnings.filterwarnings("ignore")
+# [修正] 原本是 warnings.filterwarnings("ignore")，會把「LogReg 沒收斂」這種重要警告也藏起來
+#        現在只關掉套件版本更新的 FutureWarning
+warnings.filterwarnings("ignore", category=FutureWarning)
 sns.set_theme(style="whitegrid")
 os.makedirs("figures", exist_ok=True)
 
@@ -44,9 +47,20 @@ print(df.head())
 df.info()
 print(df.describe().T)
 
-# 這份 CSV 前 498 筆是原始問卷，其餘 1,613 筆是 SMOTE 合成
+# [修正] 原本直接假設「前 498 筆是原始問卷」，現在用資料本身驗證：
+#   原始問卷的 FCVC/NCP/CH2O/FAF/TUE 是選項編號（整數），身高只到小數 2 位；
+#   SMOTE 合成的資料是兩筆之間內插出來的，大多是長小數。
+RAW_N = 498
+SCALE_COLS = ["FCVC", "NCP", "CH2O", "FAF", "TUE"]
+is_int = df[SCALE_COLS].apply(lambda c: c % 1 == 0).all(axis=1)
+h_2dp = ((df["Height"] * 100).round(6) % 1 == 0)
+print("前 498 筆全部是整數、身高 2 位小數:", bool(is_int[:RAW_N].all() and h_2dp[:RAW_N].all()))
+print("第 499 筆起第一筆就不是整數:", not bool(is_int[RAW_N]))
+print("498 筆之後剛好落在整數上的合成資料:", int(is_int[RAW_N:].sum()), "筆（內插兩個相同的點，不是原始資料）")
+assert is_int[:RAW_N].all() and not is_int[RAW_N], "原始/合成的分界不是第 498 筆，請檢查 CSV 版本"
+
 df["is_original"] = False
-df.loc[:497, "is_original"] = True
+df.loc[:RAW_N - 1, "is_original"] = True
 
 ORDER = ["Insufficient_Weight", "Normal_Weight", "Overweight_Level_I", "Overweight_Level_II",
          "Obesity_Type_I", "Obesity_Type_II", "Obesity_Type_III"]
@@ -55,19 +69,51 @@ MERGE = {"Insufficient_Weight": "Underweight", "Normal_Weight": "Normal",
          "Obesity_Type_I": "Obese", "Obesity_Type_II": "Obese", "Obesity_Type_III": "Obese"}
 ORDER4 = ["Underweight", "Normal", "Overweight", "Obese"]
 
-df["Group4"] = df["NObeyesdad"].map(MERGE)                                   # 四分類
-df["Level"] = df["NObeyesdad"].map({n: i for i, n in enumerate(ORDER)})      # 0~6 編號
-df["BMI"] = df["Weight"] / df["Height"] ** 2                                 # 只用來觀察
-
 NUM = ["Age", "FCVC", "NCP", "CH2O", "FAF", "TUE"]
 CAT = ["Gender", "CALC", "FAVC", "SCC", "SMOKE", "family_history_with_overweight", "CAEC", "MTRANS"]
 FEATURES = NUM + CAT                       # 不含 Height / Weight（避免資料洩漏）
-DATASETS = {"original": df[df["is_original"]], "all": df}
-orig = DATASETS["original"]
+RAW_COLS = list(df.columns[:17])           # CSV 原本的 17 個欄位
+
+# ======================================================================
+# %% 2. 資料清理（遺漏值處理 / 重複資料 / 格式轉換）
+# ======================================================================
+# [修正] 原本畫圖在清理之前，現在先清理再畫圖，圖和模型用的是同一份資料
+print(df.isnull().sum())          # 這份資料沒有遺漏值，不用填補
+
+# [修正] 移除完全重複的列（原本沒處理）：共 24 筆
+#   原始問卷裡 10 筆（同一份問卷重複送出）、合成資料裡 14 筆（SMOTE 在相同的點之間內插）
+#   不刪的話，同一筆可能同時出現在訓練集和測試集，分數會偏高
+#   要放在標記 is_original 之後：keep="first" 會保留排在前面的原始資料
+dup = df.duplicated(subset=RAW_COLS)
+print("重複列:", int(dup.sum()), "（原始", int((dup & df["is_original"]).sum()),
+      "、合成", int((dup & ~df["is_original"]).sum()), "）")
+df = df[~dup].reset_index(drop=True)
+
+# 衍生欄位（只拿來畫圖與評估，不會餵進模型）
+df["Group4"] = df["NObeyesdad"].map(MERGE)                                   # 四分類
+df["Level"] = df["NObeyesdad"].map({n: i for i, n in enumerate(ORDER)})      # 0~6 編號
+df["BMI"] = df["Weight"] / df["Height"] ** 2                                 # 只用來觀察
+df["Group3"] = df["Group4"].map({"Underweight": "Normal_or_below", "Normal": "Normal_or_below",
+                                 "Overweight": "Overweight", "Obese": "Obese"})
+df["Risk"] = df["Group4"].isin(["Overweight", "Obese"]).astype(int)   # 1 = 過重或肥胖（有風險）
+
+# [修正] 所有衍生欄位都建好之後才切出 orig，之後不會再出現「舊的 orig 沒有 Risk 欄位」的問題
+orig = df[df["is_original"]]
+DATASETS = {"original": orig, "all": df}
 
 print(df["NObeyesdad"].value_counts())
-print("原始:", len(orig), "合成:", len(df) - len(orig))
+print("清理後 原始:", len(orig), "合成:", len(df) - len(orig), "合計:", len(df))
 
+# 移除模型不用的欄位：Height / Weight（等級本來就是用它們算的，放進去等於洩漏答案）
+# 其餘輔助欄位（is_original, Group4, Group3, Risk, Level, BMI）只拿來畫圖與評估
+
+# 格式轉換：類別欄位轉成 0/1（老師的 get_dummies）
+# 注意：這裡只用來算相關係數；訓練時 Pipeline 會自己做同樣的轉換，部署時比較不容易出錯
+enc = pd.get_dummies(df[FEATURES + ["Level"]], columns=CAT, dtype=int, drop_first=True)
+enc_o = enc[df["is_original"]]
+print(enc_o.head())
+
+# %% 2-2. 資料觀察圖（清理後）
 # 各等級人數
 fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
 for ax, (name, d) in zip(axes, DATASETS.items()):
@@ -126,20 +172,6 @@ for name, d in DATASETS.items():
     fig.suptitle(f"Weight-group share within each category ({name})")
     save(f"06_categorical_share_{name}", rect=[0, 0.05, 1, 0.96])
 
-# ======================================================================
-# %% 2. 資料清理（遺漏值處理 / 格式轉換）
-# ======================================================================
-print(df.isnull().sum())          # 這份資料沒有遺漏值，不用填補
-
-# 移除模型不用的欄位：Height / Weight（等級本來就是用它們算的，放進去等於洩漏答案）
-# 其餘輔助欄位（is_original, Group4, Level, BMI）只拿來畫圖與評估，不會餵進模型
-
-# 格式轉換：類別欄位轉成 0/1（老師的 get_dummies）
-# 注意：這裡只用來算相關係數；訓練時 Pipeline 會自己做同樣的轉換，部署時比較不容易出錯
-enc = pd.get_dummies(df[FEATURES + ["Level"]], columns=CAT, dtype=int, drop_first=True)
-enc_o = enc[df["is_original"]]
-print(enc_o.head())
-
 # df.corr()：每個欄位和「肥胖等級編號」的相關係數
 fig, axes = plt.subplots(1, 2, figsize=(14, 7), sharex=True)
 for ax, (name, e) in zip(axes, {"original": enc_o, "all": enc}.items()):
@@ -197,9 +229,9 @@ for (exp, mname), p in preds.items():
     yte = experiments[exp][3]
     rows.append({"experiment": exp, "model": mname,
                  "accuracy": accuracy_score(yte, p),
-                 "recall(macro)": recall_score(yte, p, average="macro"),
-                 "precision(macro)": precision_score(yte, p, average="macro"),
-                 "F1(macro)": f1_score(yte, p, average="macro")})
+                 "recall(macro)": recall_score(yte, p, average="macro", zero_division=0),
+                 "precision(macro)": precision_score(yte, p, average="macro", zero_division=0),
+                 "F1(macro)": f1_score(yte, p, average="macro", zero_division=0)})
 print(pd.DataFrame(rows).round(3).to_string(index=False))
 
 # 老師講的：類別比例懸殊時，全部猜多數那一邊 accuracy 就會很高
@@ -210,7 +242,7 @@ p = preds[("B (original data, 4 classes)", "RandomForest")]
 cm = pd.DataFrame(confusion_matrix(yB_test, p, labels=ORDER4),
                   columns=[f"Predict {c}" for c in ORDER4], index=[f"True {c}" for c in ORDER4])
 print(cm)
-print(classification_report(yB_test, p, labels=ORDER4))
+print(classification_report(yB_test, p, labels=ORDER4, zero_division=0))
 plt.figure(figsize=(7, 5.5))
 sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")
 plt.title("Confusion matrix: Random Forest, original data, 4 classes")
@@ -294,13 +326,10 @@ save("13_mlp_epochs")
 # %% 6. 模型調整過程：七分類 → 二分類（一次只改一件事，看每一步的差別）
 # ======================================================================
 # 為什麼要調整？前面發現：
-#   (1) 含合成資料的 0.87 是被墊高的   (2) 真實資料裡肥胖二級只有 11 筆、三級只有 3 筆
+#   (1) 含合成資料的分數是被墊高的   (2) 真實資料裡肥胖二級只有 11 筆、三級只有 3 筆
 #   (3) 專題最後只需要知道「這餐適不適合我」＝有沒有過重/肥胖風險
 # 所以一步一步把問題簡化，並且每一步都用同一種評估方式（重複交叉驗證）比較。
-df["Group3"] = df["Group4"].map({"Underweight": "Normal_or_below", "Normal": "Normal_or_below",
-                                 "Overweight": "Overweight", "Obese": "Obese"})
-df["Risk"] = df["Group4"].isin(["Overweight", "Obese"]).astype(int)   # 1 = 過重或肥胖（有風險）
-orig = df[df["is_original"]]
+# （Group3 / Risk 欄位已在第 2 步建立，orig 也已包含它們）
 cv_prog = RepeatedStratifiedKFold(n_splits=3, n_repeats=5, random_state=67)
 
 STAGES = [  # (名稱, 資料, 目標欄位, 類別加權)
@@ -354,11 +383,15 @@ for name, m in CANDS.items():
                        scoring=["accuracy", "roc_auc", "f1", "recall", "precision"])
     rows.append({"model": name, **{k.replace("test_", ""): v.mean() for k, v in r.items()
                                    if k.startswith("test_")}})
+cmp = pd.DataFrame(rows).set_index("model")
 print("baseline(always guess 'not at risk'):", round((orig["Risk"] == 0).mean(), 3))
-print(pd.DataFrame(rows).round(3).to_string(index=False))
+print(cmp.round(3).to_string())
 
 # %% 6-3. 最終模型：ROC 曲線、混淆矩陣、門檻（threshold）調整
-FINAL_NAME = "LogReg (balanced)"        # 比較表裡 F1、recall 較好，而且可以解釋每個欄位的影響
+# [修正] 原本 FINAL_NAME 寫死成 LogReg，是在看到上面的表之前就決定的
+#        現在改成「上表 F1 最高的模型」自動選（F1 同時兼顧抓得到風險者與不誤判）
+FINAL_NAME = cmp["f1"].idxmax()
+print("最終模型（F1 最高）:", FINAL_NAME)
 final_pipe = make_pipe(CANDS[FINAL_NAME])
 cv_one = StratifiedKFold(5, shuffle=True, random_state=67)
 proba = cross_val_predict(final_pipe, orig[FEATURES], orig["Risk"], cv=cv_one, method="predict_proba")[:, 1]
@@ -380,8 +413,13 @@ axes[1].set_title("Confusion matrix (threshold = 0.5, 5-fold CV predictions)")
 save("15_roc_and_confusion_binary")
 
 # 門檻調整：機率超過多少才判斷為「有風險」？門檻低 → 抓到更多風險者(recall 高)但誤判也多(precision 低)
+# [修正] 補充說明：
+#   - 用了 class_weight="balanced"，模型會把「有風險」的機率往上推，所以 0.5 不一定是最合適的門檻
+#   - 這張圖和上面的混淆矩陣用的是同一組交叉驗證預測，只適合「觀察」取捨；
+#     如果要真的「選」一個門檻，應該另外留一份驗證資料來選，避免挑到剛好對這批資料最好的值
+#   - zero_division=0：門檻很高時可能一筆都不預測為有風險，避免 precision 除以 0 的警告
 ths = np.linspace(0.2, 0.8, 25)
-pr = [precision_score(y_true, proba >= t) for t in ths]
+pr = [precision_score(y_true, proba >= t, zero_division=0) for t in ths]
 rc = [recall_score(y_true, proba >= t) for t in ths]
 f1s = [f1_score(y_true, proba >= t) for t in ths]
 plt.figure(figsize=(8, 5))
@@ -390,20 +428,28 @@ plt.axvline(0.5, color="gray", linestyle=":")
 plt.xlabel("threshold"); plt.title("Precision / recall / F1 vs threshold"); plt.legend()
 save("16_threshold_tradeoff")
 
-# 邏輯迴歸的係數：哪些習慣讓「有風險」的機率上升（正）或下降（負）
+# 用全部真實資料訓練最終模型，畫出每個欄位的影響
 final_pipe.fit(orig[FEATURES], orig["Risk"])
-coef = pd.Series(final_pipe.named_steps["clf"].coef_[0],
-                 index=final_pipe.named_steps["pre"].get_feature_names_out()).sort_values()
-plt.figure(figsize=(9, 8))
-coef.plot(kind="barh", title="Logistic Regression coefficients (positive = higher risk)")
-save("17_logreg_coefficients")
+feat_names = final_pipe.named_steps["pre"].get_feature_names_out()
+clf = final_pipe.named_steps["clf"]
+# [修正] FINAL_NAME 改成自動選之後，可能是 LogReg 也可能是 RandomForest，兩種都要能畫
+if hasattr(clf, "coef_"):
+    # 邏輯迴歸的係數：哪些習慣讓「有風險」的機率上升（正）或下降（負）
+    coef = pd.Series(clf.coef_[0], index=feat_names).sort_values()
+    plt.figure(figsize=(9, 8))
+    coef.plot(kind="barh", title="Logistic Regression coefficients (positive = higher risk)")
+else:
+    imp_final = pd.Series(clf.feature_importances_, index=feat_names).sort_values()
+    plt.figure(figsize=(9, 8))
+    imp_final.plot(kind="barh", title=f"Feature importance: {FINAL_NAME}")
+save("17_final_model_features")
 
 # ======================================================================
 # %% 7. 存檔給介面使用（二分類：有沒有過重/肥胖風險）
 # ======================================================================
 # 用全部真實資料訓練；Pipeline 內含編碼與標準化，介面端直接丟原始欄位即可
 joblib.dump(final_pipe, "Obesity-Risk.pkl")
-print("已存檔 Obesity-Risk.pkl")
+print("已存檔 Obesity-Risk.pkl（", FINAL_NAME, "）")
 print("輸入欄位（名稱需一致）:", FEATURES)
 
 model = joblib.load("Obesity-Risk.pkl")
