@@ -29,6 +29,18 @@ NUM_COLS = ["Age", "FCVC", "NCP", "CH2O", "FAF", "TUE"]
 CAT_COLS = ["Gender", "CALC", "FAVC", "SCC", "SMOKE",
             "family_history_with_overweight", "CAEC", "MTRANS"]
 
+# ---- 營養素對照表（供 /api/foods 補齊三大營養素）----
+_csv = next(ROOT.rglob("nutrition_combined.csv"), None)
+_NUTRI_EXTRA = {}
+if _csv is not None:
+    for _, row in pd.read_csv(_csv).iterrows():
+        _NUTRI_EXTRA[row["food_name"]] = {
+            "protein_g": None if pd.isna(row["protein_g"]) else float(row["protein_g"]),
+            "fat_g": None if pd.isna(row["fat_g"]) else float(row["fat_g"]),
+            "carb_g": None if pd.isna(row["carb_g"]) else float(row["carb_g"]),
+            "serving_g": None if pd.isna(row["serving_g"]) else float(row["serving_g"]),
+        }
+
 
 @asynccontextmanager
 async def lifespan(app):
@@ -82,9 +94,15 @@ def api_recalc(body: Recalc):
     return clean(compute_nutrition(foods))
 
 
-@app.get("/api/foods")                  # 下拉選單用的 200 道菜
+@app.get("/api/foods")                  # 下拉選單與推薦用的 200 道菜
 def api_foods():
-    return clean(list_foods())
+    items = clean(list_foods())
+    for item in items:
+        extra = _NUTRI_EXTRA.get(item.get("name_en"), {})
+        for k, v in extra.items():
+            if item.get(k) is None:
+                item[k] = v
+    return items
 
 
 # ---- 功能二：肥胖風險預測 ----
