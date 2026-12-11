@@ -117,10 +117,10 @@ table.macro button{background:none;border:0;color:var(--muted);cursor:pointer;fo
           <div class="field"><label for="advHeight">身高（選填）</label><input id="advHeight" type="number" min="80" max="250" placeholder="例如 170"><small>公分</small></div>
           <div class="field"><label for="advWeight">體重（選填）</label><input id="advWeight" type="number" min="20" max="300" placeholder="例如 65"><small>公斤</small></div>
         </div>
-        <p class="mock" style="margin:8px 0 0">沒有填寫時，只依這餐三大營養素的占比判斷；兩項都填寫後，會估算每日熱量與各營養素克數。</p>
+        <p class="mock" style="margin:8px 0 0">不填身高體重也可勾選目標查看替換建議；每日熱量與營養素克數估算需兩項都填寫。</p>
+        <div class="row" style="margin-top:14px"><fieldset class="goals"><legend>目標（可擇一）</legend><label><input type="checkbox" id="goalCut"> 減脂</label><label><input type="checkbox" id="goalBulk"> 增肌</label></fieldset></div>
         <div class="grid" id="advFull" hidden style="margin-top:14px">
           <div class="field"><label for="eaten">今天已攝取熱量</label><input id="eaten" type="number" min="0" max="10000" placeholder="例如 0"><small>大卡，還沒吃可填 0</small></div>
-          <fieldset class="goals"><legend>目標（可擇一）</legend><label><input type="checkbox" id="goalCut"> 減脂</label><label><input type="checkbox" id="goalBulk"> 增肌</label></fieldset>
         </div>
         <div style="margin-top:20px"><span class="tag" id="advTag"></span></div>
         <p id="advSummary" style="font-weight:500;margin:10px 0 0"></p>
@@ -150,7 +150,6 @@ const CONFIG = {
 /* ============================================== */
 
 const $ = id => document.getElementById(id);
-let availableFoods = [];
 let foodsLoadError = "";
 
 /* ---- API 呼叫 ---- */
@@ -181,7 +180,7 @@ function route(){
 }
 
 /* ---- 功能三：用餐建議（依衛福部三大營養素比例，門檻可調） ---- */
-const state = {food:null, ob:null, profile:null};
+const state = {food:null, ob:null, profile:null, availableFoods:[], foodsLoaded:false};
 const RULES = {
   macro:{protein:[.10,.20], fat:[.20,.30], carbs:[.50,.60]},  // 占每日熱量比例（衛福部建議）
   kcalPerG:{protein:4, fat:9, carbs:4},
@@ -283,12 +282,12 @@ function renderAdvice(){
   }));
   $("advTable").innerHTML = head + rows.join("");
   $("advReasons").replaceChildren(...reasons.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
-  renderSubstitutionRecommendations(full, food);
+  renderSubstitutionRecommendations(food);
 }
 
-function renderSubstitutionRecommendations(full, food){
-  const cut = full && $("goalCut").checked;
-  const bulk = full && $("goalBulk").checked;
+function renderSubstitutionRecommendations(food){
+  const cut = $("goalCut").checked;
+  const bulk = $("goalBulk").checked;
   if(!cut && !bulk) return;
 
   const panel = $("advRecommendations");
@@ -298,7 +297,11 @@ function renderSubstitutionRecommendations(full, food){
     content.textContent = foodsLoadError;
     return;
   }
-  if(!availableFoods.length){
+  if(!state.foodsLoaded){
+    content.textContent = "食物清單載入中，完成後會自動更新。";
+    return;
+  }
+  if(!state.availableFoods.length){
     content.textContent = "目前沒有可用的完整份量食物資料。";
     return;
   }
@@ -307,32 +310,105 @@ function renderSubstitutionRecommendations(full, food){
   const currentKcal = Number(food.calories);
   const currentProtein = Number(food.nutrition.protein);
   const currentFat = Number(food.nutrition.fat);
-  const candidates = availableFoods.filter(f => {
+  const seen = new Set();
+  const candidates = state.availableFoods.filter(f => {
     const kcal = Number(f.kcal), protein = Number(f.protein_g), fat = Number(f.fat_g);
     const carbs = Number(f.carb_g), serving = Number(f.portion_g ?? f.serving_g);
-    if(f.has_nutrition !== true || !f.name_en || currentNames.has(f.name_en) ||
+    if(f.has_nutrition !== true || !f.name_en || !f.name || currentNames.has(f.name_en) || seen.has(f.name_en) ||
        ![kcal, protein, fat, carbs, serving].every(Number.isFinite) ||
        kcal <= 0 || protein < 0 || fat < 0 || carbs < 0 || serving <= 0) return false;
-    if(bulk) return kcal >= currentKcal * .8 && kcal <= currentKcal * 1.2 && protein > currentProtein;
-    return kcal < currentKcal && kcal >= currentKcal * .3 && fat < currentFat;
-  });
-  candidates.sort(bulk
-    ? (a, b) => Number(b.protein_g) - Number(a.protein_g)
-    : (a, b) => Number(a.kcal) - Number(b.kcal) || Number(a.fat_g) - Number(b.fat_g));
-  const selected = candidates.slice(0, 3);
+    seen.add(f.name_en);
+    return true;
+  }).map(f => ({
+    ...f,
+    kcal:Number(f.kcal),
+    protein_g:Number(f.protein_g),
+    fat_g:Number(f.fat_g),
+    carb_g:Number(f.carb_g),
+    serving_g:Number(f.portion_g ?? f.serving_g)
+  }));
+  const selected = [], selectedNames = new Set();
+  const addRanked = ranked => {
+    for(const f of ranked){
+      if(selected.length >= 2) break;
+      if(!selectedNames.has(f.name_en)){
+        selected.push(f);
+        selectedNames.add(f.name_en);
+      }
+    }
+  };
+  const kcalDistance = f => Math.abs(f.kcal-currentKcal);
+  const proteinDensity = f => f.protein_g/f.kcal;
+
+  if(bulk){
+    addRanked(candidates.filter(f =>
+      f.kcal >= currentKcal*.65 && f.kcal <= currentKcal*1.35 && f.protein_g > currentProtein
+    ).sort((a,b) => b.protein_g-a.protein_g || kcalDistance(a)-kcalDistance(b)));
+    if(selected.length < 2){
+      addRanked(candidates.filter(f =>
+        f.kcal >= currentKcal*.55 && f.kcal <= currentKcal*1.45 &&
+        (f.protein_g > currentProtein || proteinDensity(f) > currentProtein/currentKcal)
+      ).sort((a,b) =>
+        b.protein_g-a.protein_g || proteinDensity(b)-proteinDensity(a) || kcalDistance(a)-kcalDistance(b)
+      ));
+    }
+    if(selected.length < 2){
+      addRanked(candidates.filter(f => !selectedNames.has(f.name_en))
+        .sort((a,b) => proteinDensity(b)-proteinDensity(a) || kcalDistance(a)-kcalDistance(b)));
+    }
+  }else{
+    const rankCut = pool => {
+      if(!pool.length) return pool;
+      const features = f => [currentFat-f.fat_g, currentKcal-f.kcal, f.protein_g];
+      const values = pool.map(features);
+      const limits = values[0].map((_,i) => [
+        Math.min(...values.map(row => row[i])),
+        Math.max(...values.map(row => row[i]))
+      ]);
+      // Normalize each factor before equally weighting fat reduction, calorie reduction, and protein.
+      const scores = new Map(pool.map((f,i) => [f.name_en, values[i].reduce((score,value,j) => {
+        const [min,max] = limits[j];
+        return score + (max === min ? 1 : (value-min)/(max-min));
+      }, 0)]));
+      return pool.slice().sort((a,b) =>
+        scores.get(b.name_en)-scores.get(a.name_en) || a.kcal-b.kcal || a.fat_g-b.fat_g
+      );
+    };
+    addRanked(rankCut(candidates.filter(f =>
+      f.kcal < currentKcal && f.kcal >= currentKcal*.4 && f.fat_g < currentFat
+    )));
+    if(selected.length < 2){
+      addRanked(rankCut(candidates.filter(f =>
+        !selectedNames.has(f.name_en) && f.kcal < currentKcal && f.fat_g <= currentFat
+      )));
+    }
+    if(selected.length < 2){
+      addRanked(candidates.filter(f =>
+        !selectedNames.has(f.name_en) && (f.kcal < currentKcal || f.fat_g < currentFat)
+      ).sort((a,b) => a.kcal-b.kcal || a.fat_g-b.fat_g));
+    }
+  }
   if(!selected.length){
     content.textContent = bulk
-      ? "找不到符合熱量相近且蛋白質較高的替換菜色。"
-      : "找不到符合熱量較低、脂肪較低且熱量至少達目前餐點 30% 的替換菜色。";
+      ? "找不到可用的增肌替換菜色。"
+      : "找不到可用的減脂替換菜色。";
     return;
   }
 
+  const change = (value, baseline, unit) => {
+    if(baseline === 0) return value === 0 ? "0%" : "+" + value + " " + unit;
+    const delta = Math.round((value-baseline)/baseline*1000)/10;
+    return (delta > 0 ? "+" : "") + delta + "%";
+  };
   const goalLabel = bulk ? "增肌" : "減脂";
-  content.innerHTML = `<p class="mock">依${goalLabel}條件，以每份數值比較；選擇菜色後會以該完整份量重新計算。</p>` +
+  content.innerHTML = `<p class="mock">依${goalLabel}條件篩選，每次最多推薦 2 道；數值為每份，括號內為相較目前餐點的變化。</p>` +
+    (selected.length < 2 ? `<p class="mock">目前只找到 ${selected.length} 道符合條件的菜色。</p>` : "") +
     `<div class="tablewrap"><table class="macro"><thead><tr><th>菜色</th><th>每份</th><th>熱量</th><th>蛋白質</th><th>脂肪</th><th>碳水</th><th></th></tr></thead><tbody>` +
-    selected.map(f => `<tr><td>${esc(f.name)}</td><td>${Number(f.portion_g ?? f.serving_g)} g</td>` +
-      `<td>${Math.round(Number(f.kcal))} 大卡</td><td>${Number(f.protein_g)} g</td>` +
-      `<td>${Number(f.fat_g)} g</td><td>${Number(f.carb_g)} g</td>` +
+    selected.map(f => `<tr><td>${esc(f.name)}</td><td>${f.serving_g} g</td>` +
+      `<td>${f.kcal} 大卡<br><small>${change(f.kcal,currentKcal,"大卡")}</small></td>` +
+      `<td>${f.protein_g} g<br><small>${change(f.protein_g,currentProtein,"g")}</small></td>` +
+      `<td>${f.fat_g} g<br><small>${change(f.fat_g,currentFat,"g")}</small></td>` +
+      `<td>${f.carb_g} g<br><small>${change(f.carb_g,Number(food.nutrition.carbs),"g")}</small></td>` +
       `<td><button type="button" data-recommend="${esc(f.name_en)}" aria-label="改用${esc(f.name)}">改用</button></td></tr>`).join("") +
     "</tbody></table></div>";
 }
@@ -436,13 +512,17 @@ fetch(CONFIG.API_BASE + CONFIG.ENDPOINTS.foods).then(r => {
   return r.json();
 }).then(list => {
   if(!Array.isArray(list)) throw new Error("食物清單格式錯誤");
-  availableFoods = list;
-  $("pick").innerHTML = list.map(f => `<option value="${esc(f.name_en)}">${esc(f.name)}（${esc(f.name_en)}）` +
-    (f.has_nutrition ? `一份 ${f.portion_g} g／${Math.round(f.kcal)} 大卡` : "需輸入公克或暫無資料") + "</option>").join("");
-  renderAdvice();
+  state.availableFoods = list;
+  state.foodsLoaded = true;
+  $("pick").innerHTML = list.map(f => {
+    const serving = f.portion_g ?? f.serving_g;
+    return `<option value="${esc(f.name_en)}">${esc(f.name)}（${esc(f.name_en)}）` +
+      (f.has_nutrition ? `一份 ${serving} g／${Math.round(f.kcal)} 大卡` : "需輸入公克或暫無資料") + "</option>";
+  }).join("");
+  if(location.hash === "#advice") renderAdvice();
 }).catch(err => {
   foodsLoadError = "食物清單載入失敗：" + err.message;
-  renderAdvice();
+  if(location.hash === "#advice") renderAdvice();
 });
 
 $("btnFood").addEventListener("click", async () => {
