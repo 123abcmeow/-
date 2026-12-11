@@ -507,18 +507,46 @@ $("fCands").addEventListener("click", e => {
   const c = e.target.dataset && e.target.dataset.c;
   if(c) recalc([{name_en:c, grams:null}]);
 });
-fetch(CONFIG.API_BASE + CONFIG.ENDPOINTS.foods).then(r => {
-  if(!r.ok) throw new Error("伺服器回應錯誤（" + r.status + "）");
-  return r.json();
-}).then(list => {
-  if(!Array.isArray(list)) throw new Error("食物清單格式錯誤");
-  state.availableFoods = list;
-  state.foodsLoaded = true;
+function renderFoodOptions(list){
   $("pick").innerHTML = list.map(f => {
     const serving = f.portion_g ?? f.serving_g;
     return `<option value="${esc(f.name_en)}">${esc(f.name)}（${esc(f.name_en)}）` +
       (f.has_nutrition ? `一份 ${serving} g／${Math.round(f.kcal)} 大卡` : "需輸入公克或暫無資料") + "</option>";
   }).join("");
+}
+const hasMacros = f => ["protein_g","fat_g","carb_g"].every(k =>
+  f[k] !== null && f[k] !== undefined && Number.isFinite(Number(f[k]))
+);
+fetch(CONFIG.API_BASE + CONFIG.ENDPOINTS.foods).then(r => {
+  if(!r.ok) throw new Error("伺服器回應錯誤（" + r.status + "）");
+  return r.json();
+}).then(async list => {
+  if(!Array.isArray(list)) throw new Error("食物清單格式錯誤");
+  state.availableFoods = list;
+  state.foodsLoaded = true;
+  renderFoodOptions(list);
+
+  const missingNutrition = list.filter(f => f.has_nutrition === true && !hasMacros(f));
+  if(missingNutrition.length){
+    try{
+      const result = await callApi("recalc", {
+        foods:missingNutrition.map(f => ({name_en:f.name_en, grams:null}))
+      }, false);
+      if(!Array.isArray(result.foods)) throw new Error("營養資料格式錯誤");
+      const nutritionByName = new Map(result.foods.map(f => [f.name_en, f]));
+      state.availableFoods = list.map(f => {
+        if(f.has_nutrition !== true || hasMacros(f)) return f;
+        const nutrition = nutritionByName.get(f.name_en);
+        return nutrition ? {...f, ...nutrition} : f;
+      });
+      if(state.availableFoods.some(f => f.has_nutrition === true && !hasMacros(f))){
+        foodsLoadError = "部分食物的營養資料無法載入，暫不提供完整替換建議。";
+      }
+    }catch(err){
+      foodsLoadError = "食物營養資料載入失敗：" + err.message;
+    }
+  }
+  renderFoodOptions(state.availableFoods);
   if(location.hash === "#advice") renderAdvice();
 }).catch(err => {
   foodsLoadError = "食物清單載入失敗：" + err.message;
