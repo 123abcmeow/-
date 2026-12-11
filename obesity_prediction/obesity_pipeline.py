@@ -1,6 +1,3 @@
-# 肥胖等級預測：流程照老師的五個步驟，畫圖和訓練合在同一份
-#   1 取得資料 → 2 資料清理 → 3 資料切割 → 4 模型選擇與使用 → 5 結果分析與驗證
-# VS Code：點每個 "# %%" 上方的 Run Cell，或整份執行 python obesity_pipeline.py
 # 需要套件：pandas numpy scikit-learn matplotlib seaborn joblib
 # 所有圖存到 figures/，最後的二分類模型存成 Obesity-Risk.pkl
 # （這一份取代之前的 obesity_model.py 與 obesity_eda.py）
