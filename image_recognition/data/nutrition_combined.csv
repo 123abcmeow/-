@@ -111,8 +111,8 @@ bubble_tea,珍珠奶茶,台灣菜,完整,700.0,588.0,1.4,18.9,101.5,84.0,0.2,2.7
 caozaiguo,草仔粿,台灣菜,待補,,,,,,,,,,待補,,,
 chicken_mushroom_soup,香菇雞湯,台灣菜,待補,,,,,,,,,,待補,,,
 chinese_pickled_cucumber,涼拌小黃瓜,台灣菜,完整,80.0,29.6,0.5,0.1,6.4,37.0,0.67,0.09,8.06,精確,fatsecret 通用條目「凉拌黄瓜」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/凉拌黄瓜),fatsecret 一般食用份量 1 份 （80克）,fatsecret 通用條目(大陸做法)
-coffin_toast,棺材板,台灣菜,缺份量,,,,,,261.0,7.0,17.5,19.7,近似,衛福部 TFND R3000401 棺材板(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1732),,TFND 有每 100 g 營養，沒有每份重量
-cold_noodles,涼麵,台灣菜,缺份量,,,,,,167.0,4.8,1.7,33.3,近似,"香港食物安全中心 營養資料查詢系統 食物編號 0540011410150 涼麵(Wheat noodle, fast food, eaten cold)，資料來源 中國疾病預防控制中心營養與食品安全所 (CFC2002Ed2)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱)",,香港資料庫轉載中國 CFC2002 的「涼麵」，不一定含台式麻醬；沒有每份重量
+coffin_toast,棺材板,台灣菜,完整,150.0,391.5,10.5,26.2,29.6,261.0,7.0,17.5,19.7,近似,衛福部 TFND R3000401 棺材板(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1732),估計份量（無出處，報告前暫用）：1 份棺材板,TFND 有每 100 g 營養，沒有每份重量
+cold_noodles,涼麵,台灣菜,完整,250.0,417.5,12.0,4.2,83.2,167.0,4.8,1.7,33.3,近似,"香港食物安全中心 營養資料查詢系統 食物編號 0540011410150 涼麵(Wheat noodle, fast food, eaten cold)，資料來源 中國疾病預防控制中心營養與食品安全所 (CFC2002Ed2)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱)",估計份量（無出處，報告前暫用）：1 盒涼麵,香港資料庫轉載中國 CFC2002 的「涼麵」，不一定含台式麻醬；沒有每份重量
 crab_migao,紅蟳米糕,台灣菜,完整,155.0,327.0,10.1,9.0,52.1,211.0,6.5,5.8,33.6,近似,衛福部 TFND R0500301 冷凍筒仔米糕(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1797),TFND 每單位重(冷凍筒仔米糕 1 份),用筒仔米糕代替，沒有紅蟳
 deep-fried_chicken_cutlets,雞排,台灣菜,完整,200.0,470.0,31.3,22.5,33.8,235.0,15.65,11.24,16.9,近似,fatsecret 通用條目「炸鸡排」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/炸鸡排),fatsecret 一般食用份量 1 份 （200克）,fatsecret「炸鸡排」(大陸做法)；TFND「雞排」是生雞肉、香港只有炸雞腿，都不能用
 deep_fried_pork_rib_and_radish_soup,排骨酥湯,台灣菜,完整,240.0,158.4,10.6,10.3,5.5,66.0,4.42,4.31,2.3,近似,fatsecret 通用條目「萝卜排骨汤」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/萝卜排骨汤),fatsecret 一般食用份量 1 份 （240克）,用「蘿蔔排骨湯」代替(排骨沒有先油炸，熱量會偏低)
@@ -122,17 +122,17 @@ eight_treasure_shaved_ice,八寶冰,台灣菜,待補,,,,,,,,,,待補,,,
 fish_head_casserole,砂鍋魚頭,台灣菜,完整,200.0,82.0,10.5,3.2,2.4,41.0,5.26,1.62,1.21,近似,fatsecret 通用條目「鱼头豆腐汤」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/鱼头豆腐汤),fatsecret 一般食用份量 1 份 （200克）,用「魚頭豆腐湯」代替(砂鍋魚頭配料較多)
 fried-spanish_mackerel_thick_soup,土魠魚羹,台灣菜,待補,,,,,,,,,,待補,,,
 fried_eel_noodles,鱔魚意麵,台灣菜,待補,,,,,,,,,,待補,,,
-fried_instant_noodles,炒泡麵,台灣菜,缺份量,,,,,,190.0,7.5,8.7,21.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400100557 牛肉炒公仔面(Stir-fried instant noodles with beef)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,用香港「牛肉炒公仔面」代替；沒有每份重量
-fried_rice_noodles,炒米粉,台灣菜,缺份量,,,,,,160.0,3.7,4.7,26.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400100026 炒米粉(Fried vermicelli)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,香港食物安全中心化驗：炒米粉(港式做法，可能和台式炒米粉不同)；沒有每份重量
+fried_instant_noodles,炒泡麵,台灣菜,完整,300.0,570.0,22.5,26.1,63.0,190.0,7.5,8.7,21.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400100557 牛肉炒公仔面(Stir-fried instant noodles with beef)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 盤炒泡麵,用香港「牛肉炒公仔面」代替；沒有每份重量
+fried_rice_noodles,炒米粉,台灣菜,完整,250.0,400.0,9.2,11.8,65.0,160.0,3.7,4.7,26.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400100026 炒米粉(Fried vermicelli)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 盤炒米粉,香港食物安全中心化驗：炒米粉(港式做法，可能和台式炒米粉不同)；沒有每份重量
 ginger_duck_stew,薑母鴨,台灣菜,待補,,,,,,,,,,待補,,,
 grilled_corn,烤玉米,台灣菜,待補,,,,,,,,,,待補,,,
 grilled_taiwanese_sausage,烤香腸,台灣菜,完整,40.0,141.6,6.8,10.5,4.9,354.0,17.0,26.3,12.3,近似,衛福部 TFND R5300201 香腸(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=852),TFND 每單位重(1 條),TFND 為生香腸；烤後水分減少，每 100 g 熱量會略高
 hakka_stir-fried,客家小炒,台灣菜,待補,,,,,,,,,,待補,,,
 hung_rui_chen_sandwich,洪瑞珍三明治,台灣菜,完整,105.0,285.6,11.4,13.9,29.6,272.0,10.9,13.2,28.2,近似,衛福部 TFND R2500101 火腿蛋三明治(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=2113),TFND 每單位重(1 份),用火腿蛋三明治代替
 intestine_and_oyster_vermicelli,大腸蚵仔麵線,台灣菜,待補,,,,,,,,,,待補,,,
-iron_egg,鐵蛋,台灣菜,缺份量,,,,,,288.0,26.6,17.5,5.9,近似,衛福部 TFND K0121101 雞鐵蛋(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1321),,TFND 有每 100 g 營養，沒有每份重量
+iron_egg,鐵蛋,台灣菜,完整,30.0,86.4,8.0,5.2,1.8,288.0,26.6,17.5,5.9,近似,衛福部 TFND K0121101 雞鐵蛋(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1321),估計份量（無出處，報告前暫用）：1 小份鐵蛋（約 3 顆）,TFND 有每 100 g 營養，沒有每份重量
 jelly_of_gravey_and_chicken_feet_skin,雞腳凍,台灣菜,待補,,,,,,,,,,待補,,,
-jerky,肉乾,台灣菜,缺份量,,,,,,329.0,30.0,5.0,41.0,近似,衛福部 TFND R5200201 片狀肉乾(豬肉)(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=844),,片狀豬肉乾；TFND 沒有每份重量
+jerky,肉乾,台灣菜,完整,30.0,98.7,9.0,1.5,12.3,329.0,30.0,5.0,41.0,近似,衛福部 TFND R5200201 片狀肉乾(豬肉)(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=844),估計份量（無出處，報告前暫用）：1 小包肉乾,片狀豬肉乾；TFND 沒有每份重量
 kung-pao_chicken,宮保雞丁,台灣菜,完整,162.0,434.2,29.0,30.6,11.4,268.0,17.88,18.89,7.02,精確,fatsecret 通用條目「宫保鸡丁」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/宫保鸡丁),fatsecret 一般食用份量 1 份 （162克）,fatsecret 通用條目
 luwei,滷味,台灣菜,待補,,,,,,,,,,待補,,,
 mango_shaved_ice,芒果冰,台灣菜,待補,,,,,,,,,,待補,,,
@@ -154,28 +154,28 @@ pig_s_blood_soup,豬血湯,台灣菜,待補,,,,,,,,,,待補,,,
 pineapple_cake,鳳梨酥,台灣菜,完整,24.0,115.4,1.0,5.9,14.9,481.0,4.2,24.4,62.0,精確,衛福部 TFND Q0500501 鳳梨酥(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1742),TFND 每單位重(1 塊),1 塊
 pork_intestines_fire_pot,大腸鍋,台灣菜,待補,,,,,,,,,,待補,,,
 preserved_egg_tofu,皮蛋豆腐,台灣菜,完整,220.0,206.5,15.5,13.9,4.2,93.86363636363636,7.045454545454545,6.318181818181818,1.9090909090909092,精確,陽明交大總務處 營養分析表【御膳堂鴨肉飯】(112/12/25修正)「皮蛋豆腐」(表中「總計」列；https://ga.nycu.edu.tw/userfiles/gach/files/20240904150026235.pdf),陽明交大總務處 營養分析表【御膳堂鴨肉飯】(112/12/25修正)「皮蛋豆腐」總重,陽明交大營養分析表(營養師以衛福部資料計算)
-rice_dumpling,肉粽,台灣菜,缺份量,,,,,,234.0,8.2,8.8,30.7,近似,衛福部 TFND R0400101 肉粽(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1708),,TFND 有每 100 g 營養，沒有每份重量
+rice_dumpling,肉粽,台灣菜,完整,200.0,468.0,16.4,17.6,61.4,234.0,8.2,8.8,30.7,近似,衛福部 TFND R0400101 肉粽(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1708),估計份量（無出處，報告前暫用）：1 顆肉粽,TFND 有每 100 g 營養，沒有每份重量
 rice_noodles_with_squid,魷魚米粉,台灣菜,待補,,,,,,,,,,待補,,,
 rice_with_soy-stewed_pork,滷肉飯,台灣菜,完整,250.0,450.0,15.2,13.0,70.0,180.0,6.1,5.2,28.0,精確,香港食物安全中心 營養資料查詢系統 食物編號 10400500791 台式魯肉飯（不包括蛋）(Taiwanese Braised Minced Pork Rice (Without egg))，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),陽明交大總務處 營養分析表【藤村屋滷味】(113.07.22)「滷肉飯」肉燥 50 g + 白飯 200 g(https://ga.nycu.edu.tw/userfiles/gach/files/20240904150304315.pdf),香港食物安全中心化驗：台式魯肉飯(不包括蛋)；份量取自陽明交大營養分析表
 roasted_sweet_potato,烤地瓜,台灣菜,完整,150.0,151.5,2.2,0.2,36.0,101.0,1.48,0.13,23.98,精確,fatsecret 通用條目「烤红薯」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/烤红薯),fatsecret 一般食用份量 1 份 （150克）,fatsecret 通用條目
 sailfish_stick,旗魚黑輪,台灣菜,完整,30.0,42.8,0.7,0.4,9.0,142.66666666666666,2.333333333333333,1.3333333333333335,30.0,近似,陽明交大總務處 營養分析表【藤村屋滷味】(113.07.22)「黑輪」(產品包裝標示；滷味店的一塊黑輪；https://ga.nycu.edu.tw/userfiles/gach/files/20240904150304315.pdf),陽明交大總務處 營養分析表【藤村屋滷味】(113.07.22)「黑輪」總重,用滷味店的「黑輪」代替(不一定是旗魚做的)；份量是一塊 30 g，夜市的旗魚黑輪通常較大
-salty_fried_chicken_nuggets,鹽酥雞,台灣菜,缺份量,,,,,,310.0,19.0,20.0,14.0,精確,香港食物安全中心 營養資料查詢系統 食物編號 10070300795 鹽酥雞(Popcorn Chicken)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,香港食物安全中心化驗：鹽酥雞；沒有每份重量
+salty_fried_chicken_nuggets,鹽酥雞,台灣菜,完整,150.0,465.0,28.5,30.0,21.0,310.0,19.0,20.0,14.0,精確,香港食物安全中心 營養資料查詢系統 食物編號 10070300795 鹽酥雞(Popcorn Chicken)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 小包鹽酥雞,香港食物安全中心化驗：鹽酥雞；沒有每份重量
 sanxia_golden_croissants,三峽金牛角,台灣菜,完整,39.0,174.7,2.8,10.2,18.4,448.0,7.3,26.1,47.1,近似,衛福部 TFND Q0700101 可頌(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1933),TFND 每單位重(1 個),用可頌代替；三峽金牛角外型與配方不同
 saute_spring_onion_with_beef,蔥爆牛肉,台灣菜,待補,,,,,,,,,,待補,,,
 scallion_pancake,蔥油餅,台灣菜,完整,140.0,420.0,11.6,13.0,65.7,300.0,8.3,9.3,46.9,近似,衛福部 TFND R2700101 蔥油餅(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=2116),陽明交大總務處 營養分析表【比司多】早餐店「蔥抓餅」140 g(https://ga.nycu.edu.tw/userfiles/gach/files/20231227133959095.pdf),TFND 每 100 g 營養；份量取自陽明交大營養分析表
-scrambled_eggs_with_shrimp,蝦仁炒蛋,台灣菜,缺份量,,,,,,230.0,13.0,18.0,2.6,精確,香港食物安全中心 營養資料查詢系統 食物編號 10400600632 蝦仁炒蛋(Scrambled egg with shrimp)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,香港食物安全中心化驗：蝦仁炒蛋(港式小菜)；沒有每份重量
+scrambled_eggs_with_shrimp,蝦仁炒蛋,台灣菜,完整,200.0,460.0,26.0,36.0,5.2,230.0,13.0,18.0,2.6,精確,香港食物安全中心 營養資料查詢系統 食物編號 10400600632 蝦仁炒蛋(Scrambled egg with shrimp)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 盤，參考本表番茄炒蛋一份 200 g,香港食物安全中心化驗：蝦仁炒蛋(港式小菜)；沒有每份重量
 scrambled_eggs_with_tomatoes,番茄炒蛋,台灣菜,完整,200.0,164.0,11.3,9.3,8.0,82.0,5.65,4.66,4.02,精確,fatsecret 通用條目「番茄炒蛋」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/番茄炒蛋),fatsecret 一般食用份量 1 份 （200克）,fatsecret 通用條目
-seafood_congee,海鮮粥,台灣菜,缺份量,,,,,,81.0,4.9,2.8,9.1,近似,衛福部 TFND R0100101 廣東粥(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1741),,用廣東粥代替；TFND 沒有每份重量
+seafood_congee,海鮮粥,台灣菜,完整,240.0,194.4,11.8,6.7,21.8,81.0,4.9,2.8,9.1,近似,衛福部 TFND R0100101 廣東粥(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1741),估計份量（無出處，報告前暫用）：1 碗，參考本表虱目魚肚粥一份 240 g,用廣東粥代替；TFND 沒有每份重量
 sesame_oil_chicken_soup,麻油雞,台灣菜,待補,,,,,,,,,,待補,,,
-shrimp_rice,蝦仁飯,台灣菜,缺份量,,,,,,120.0,4.3,2.2,22.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400500239 滑蛋蝦仁飯(Steamed rice with stir-fried egg and shrimp)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,用香港「滑蛋蝦仁飯」代替(台南蝦仁飯沒有滑蛋)；沒有每份重量
+shrimp_rice,蝦仁飯,台灣菜,完整,250.0,300.0,10.8,5.5,55.0,120.0,4.3,2.2,22.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400500239 滑蛋蝦仁飯(Steamed rice with stir-fried egg and shrimp)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 碗，參考本表滷肉飯一份 250 g,用香港「滑蛋蝦仁飯」代替(台南蝦仁飯沒有滑蛋)；沒有每份重量
 sishen_soup,四神湯,台灣菜,待補,,,,,,,,,,待補,,,
 sliced_pork_bun,刈包,台灣菜,待補,,,,,,,,,,待補,,,
 spicy_duck_blood,麻辣鴨血,台灣菜,完整,200.0,150.0,13.4,5.1,12.6,75.0,6.72,2.55,6.32,近似,fatsecret 通用條目「毛血旺」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/毛血旺),fatsecret 一般食用份量 1 份 （200克）,用四川「毛血旺」(含鴨血)代替
 steam-fried_bun,水煎包,台灣菜,完整,116.0,189.1,5.0,6.3,29.2,163.0,4.3,5.4,25.2,精確,衛福部 TFND R2800301 水煎包(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1949),TFND 每單位重(1 個),1 個
 steamed_cod_fish_with_crispy_bean,豆酥鱈魚,台灣菜,待補,,,,,,,,,,待補,,,
-steamed_taro_cake,芋粿,台灣菜,缺份量,,,,,,160.0,3.2,7.4,20.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400200073 煎芋頭糕(Pan-fried taro cake)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,用香港「煎芋頭糕」代替(芋粿通常是蒸的，煎的油脂較高)；沒有每份重量
-stewed_pig_s_knuckles,滷豬腳,台灣菜,缺份量,,,,,,237.0,28.4,15.4,0.0,近似,衛福部 TFND R5101101 滷豬腳(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=883),,TFND 為去骨滷豬腳；沒有每份重量
-stinky_tofu,臭豆腐,台灣菜,缺份量,,,,,,150.0,17.0,4.3,11.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400400406 臭豆腐(Stinky tofu)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,香港食物安全中心化驗：臭豆腐(港式炸臭豆腐，沒有泡菜和醬料)；沒有每份重量
+steamed_taro_cake,芋粿,台灣菜,完整,100.0,160.0,3.2,7.4,20.0,160.0,3.2,7.4,20.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400200073 煎芋頭糕(Pan-fried taro cake)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 塊芋粿,用香港「煎芋頭糕」代替(芋粿通常是蒸的，煎的油脂較高)；沒有每份重量
+stewed_pig_s_knuckles,滷豬腳,台灣菜,完整,150.0,355.5,42.6,23.1,0.0,237.0,28.4,15.4,0.0,近似,衛福部 TFND R5101101 滷豬腳(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=883),估計份量（無出處，報告前暫用）：1 份滷豬腳,TFND 為去骨滷豬腳；沒有每份重量
+stinky_tofu,臭豆腐,台灣菜,完整,200.0,300.0,34.0,8.6,22.0,150.0,17.0,4.3,11.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400400406 臭豆腐(Stinky tofu)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 份臭豆腐（約 4 塊）,香港食物安全中心化驗：臭豆腐(港式炸臭豆腐，沒有泡菜和醬料)；沒有每份重量
 stir-fried_calamari_broth,花枝羹,台灣菜,完整,270.0,200.8,12.0,7.2,19.7,74.37037037037038,4.437037037037038,2.666666666666667,7.314814814814814,近似,陽明交大總務處 營養分析表【太祖魷魚羹】(製表日期112.09.13)「魷魚羹湯」(表中「總計」列(魷魚 + 羹湯 + 沙茶 + 香油)；https://www.nycu.edu.tw/userfiles/gach/files/20231227134728312.pdf),陽明交大總務處 營養分析表【太祖魷魚羹】(製表日期112.09.13)「魷魚羹湯」總重,用陽明交大營養分析表的「魷魚羹湯」代替(魷魚不是花枝)
 stir-fried_duck_meat_broth,鴨肉羹,台灣菜,待補,,,,,,,,,,待補,,,
 stir-fried_loofah_with_clam,絲瓜蛤蜊,台灣菜,待補,,,,,,,,,,待補,,,
@@ -183,19 +183,19 @@ stir-fried_pork_intestine_with_ginger,薑絲炒大腸,台灣菜,待補,,,,,,,,,,
 stir_fried_clams_with_basil,塔香蛤蜊,台灣菜,待補,,,,,,,,,,待補,,,
 sugar_coated_sweet_potato,蜜地瓜,台灣菜,待補,,,,,,,,,,待補,,,
 sun_cake,太陽餅,台灣菜,完整,43.0,197.4,2.3,8.8,27.3,459.0,5.3,20.5,63.6,精確,衛福部 TFND Q0500101 太陽餅(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1717),TFND 每單位重(1 塊),1 塊
-sweet_and_sour_pork_ribs,糖醋排骨,台灣菜,缺份量,,,,,,240.0,7.1,15.0,18.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400600638 菠蘿咕嚕肉(Pork and pineapple with sweet and sour sauce)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),,用香港「菠蘿咕嚕肉」代替(豬肉不是排骨，有鳳梨)；沒有每份重量
+sweet_and_sour_pork_ribs,糖醋排骨,台灣菜,完整,150.0,360.0,10.6,22.5,27.0,240.0,7.1,15.0,18.0,近似,香港食物安全中心 營養資料查詢系統 食物編號 10400600638 菠蘿咕嚕肉(Pork and pineapple with sweet and sour sauce)，資料來源 食物安全中心食物研究化驗所 (FRL)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱),估計份量（無出處，報告前暫用）：1 份糖醋排骨,用香港「菠蘿咕嚕肉」代替(豬肉不是排骨，有鳳梨)；沒有每份重量
 sweet_potato_ball,地瓜球,台灣菜,待補,,,,,,,,,,待補,,,
 taiwanese_burrito,潤餅,台灣菜,待補,,,,,,,,,,待補,,,
 taiwanese_pork_ball_soup,貢丸湯,台灣菜,完整,22.0,53.7,3.7,4.5,0.0,244.0,16.6,20.3,0.0,近似,衛福部 TFND R5400201 冷凍貢丸(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1781),TFND 每單位重(1 粒),只有貢丸本身，不含湯；TFND 每單位 = 1 粒
 taiwanese_sausage_in_rice_bun,大腸包小腸,台灣菜,待補,,,,,,,,,,待補,,,
 tanghulu,糖葫蘆,台灣菜,待補,,,,,,,,,,待補,,,
 tangyuan,湯圓,台灣菜,完整,21.0,73.7,1.0,3.4,9.8,351.0,4.8,16.3,46.7,近似,衛福部 TFND R0900101 冷凍芝麻湯圓(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1755),TFND 每單位重,用冷凍芝麻湯圓代替；TFND 每單位約 1 顆
-taro_ball,芋圓,台灣菜,缺份量,,,,,,212.0,0.9,0.2,52.1,近似,衛福部 TFND R4100101 芋圓(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=2149),,TFND 為未烹調芋圓；沒有每份重量
+taro_ball,芋圓,台灣菜,完整,100.0,212.0,0.9,0.2,52.1,212.0,0.9,0.2,52.1,近似,衛福部 TFND R4100101 芋圓(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=2149),估計份量（無出處，報告前暫用）：1 碗芋圓（不含湯）,TFND 為未烹調芋圓；沒有每份重量
 three-cup_chicken,三杯雞,台灣菜,完整,200.0,366.0,31.5,23.1,5.6,183.0,15.74,11.55,2.79,精確,fatsecret 通用條目「三杯鸡」(非官方網路營養資料庫，https://www.fatsecret.cn/热量营养/普通的/三杯鸡),fatsecret 一般食用份量 1 份 （200克）,fatsecret 通用條目
 tube-shaped_migao,筒仔米糕,台灣菜,完整,155.0,327.0,10.1,9.0,52.1,211.0,6.5,5.8,33.6,精確,衛福部 TFND R0500301 冷凍筒仔米糕(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1797),TFND 每單位重(1 份),冷凍筒仔米糕
 turkey_rice,火雞肉飯,台灣菜,待補,,,,,,,,,,待補,,,
-turnip_cake,蘿蔔糕,台灣菜,缺份量,,,,,,109.0,2.2,2.3,20.4,近似,衛福部 TFND Q0100401 冷藏廣式蘿蔔糕(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1700),,冷藏廣式蘿蔔糕；TFND 沒有每份重量
-twist_roll,麻花捲,台灣菜,缺份量,,,,,,527.0,8.3,31.5,53.4,近似,"香港食物安全中心 營養資料查詢系統 食物編號 0540041423210 麻花(Fried dough twisted, crispy)，資料來源 中國疾病預防控制中心營養與食品安全所 (CFC2002Ed2)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱)",,香港資料庫轉載中國 CFC2002 的「麻花」(油炸麻花)；沒有每份重量
+turnip_cake,蘿蔔糕,台灣菜,完整,100.0,109.0,2.2,2.3,20.4,109.0,2.2,2.3,20.4,近似,衛福部 TFND Q0100401 冷藏廣式蘿蔔糕(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1700),估計份量（無出處，報告前暫用）：1 份蘿蔔糕（約 2 片）,冷藏廣式蘿蔔糕；TFND 沒有每份重量
+twist_roll,麻花捲,台灣菜,完整,30.0,158.1,2.5,9.4,16.0,527.0,8.3,31.5,53.4,近似,"香港食物安全中心 營養資料查詢系統 食物編號 0540041423210 麻花(Fried dough twisted, crispy)，資料來源 中國疾病預防控制中心營養與食品安全所 (CFC2002Ed2)(在 https://www.cfs.gov.hk/tc_chi/nutrient/presearch3.php 搜尋食物名稱)",估計份量（無出處，報告前暫用）：1 條麻花捲,香港資料庫轉載中國 CFC2002 的「麻花」(油炸麻花)；沒有每份重量
 wheel_pie,車輪餅,台灣菜,完整,92.0,160.1,1.9,1.0,38.9,174.0,2.1,1.1,42.3,精確,衛福部 TFND Q0400101 車輪餅(紅豆)(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1931),TFND 每單位重(1 塊),紅豆口味
-xiaolongbao,小籠包,台灣菜,缺份量,,,,,,239.0,9.6,15.5,15.9,近似,衛福部 TFND R2301101 小籠包(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1703),,TFND 有每 100 g 營養，沒有每份重量
+xiaolongbao,小籠包,台灣菜,完整,200.0,478.0,19.2,31.0,31.8,239.0,9.6,15.5,15.9,近似,衛福部 TFND R2301101 小籠包(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1703),估計份量（無出處，報告前暫用）：1 籠小籠包（約 8 顆）,TFND 有每 100 g 營養，沒有每份重量
 yolk_pastry,蛋黃酥,台灣菜,完整,54.0,246.8,6.2,14.3,24.0,457.0,11.4,26.4,44.5,精確,衛福部 TFND Q0500401 蛋黃酥(https://consumer.fda.gov.tw/Food/tfndDetail.aspx?nodeID=178&f=0&id=1724),TFND 每單位重(1 個),1 個

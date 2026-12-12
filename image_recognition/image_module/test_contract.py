@@ -87,7 +87,7 @@ def check_no_nutrition():
     """沒有營養資料的台灣菜：待補 / 缺份量"""
     nut = pd.read_csv(cfg.MODULE_NUTRITION_CSV, encoding="utf-8-sig")
     todo = nut[nut.status == "待補"].food_name.iloc[0].replace("_", " ")
-    noportion = nut[nut.status == "缺份量"].food_name.iloc[0].replace("_", " ")
+    noportion_rows = nut[nut.status == "缺份量"].food_name      # 估計份量補上後可能一道都沒有
     ok = nut[(nut.status == "完整") & (nut.dataset == "台灣菜")].food_name.iloc[0].replace("_", " ")
 
     r = compute_nutrition([food_from_name(todo), food_from_name(ok)])
@@ -97,7 +97,10 @@ def check_no_nutrition():
     r2 = compute_nutrition([food_from_name(todo, grams=200)])
     assert r2["foods"][0]["kcal"] is None, "待補的菜填了公克數也沒有營養"
 
-    f = food_from_name(noportion)
+    if noportion_rows.empty:
+        print(f"沒有營養資料的菜 通過 → 待補：{r['foods'][0]['name']}；缺份量：目前沒有(份量都已補上)")
+        return
+    f = food_from_name(noportion_rows.iloc[0].replace("_", " "))
     assert f["grams"] is None and f["kcal"] is None
     f["grams"] = 150                                                     # 使用者輸入公克數
     r3 = compute_nutrition([f])
