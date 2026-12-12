@@ -605,7 +605,7 @@ function renderFood(r){
     }).join("");
   const w = [];
   if((r.uncertain || []).length) w.push("信心度偏低：" + r.uncertain.join("、") + "。若不正確，請從下方候選或選單改成正確的菜。");
-  if((r.no_nutrition || []).length) w.push("沒有營養資料、不計入合計：" + r.no_nutrition.join("、") + "（缺份量的菜請輸入公克數後重新計算）。");
+  if((r.no_nutrition || []).length) w.push("沒有營養資料、不計入合計：" + r.no_nutrition.join("、") + "（這些菜目前查不到營養資料）。");
   $("fWarn").innerHTML = w.map(x => `<p class="err" style="margin:0 0 10px">${esc(x)}</p>`).join("");
   $("fKcal").textContent = t.kcal;
   drawPie({protein:t.protein_g, fat:t.fat_g, carbs:t.carb_g});
@@ -662,7 +662,8 @@ fetch(CONFIG.API_BASE + CONFIG.ENDPOINTS.foods)
     state.availableFoods = Array.isArray(list) ? list : [];
     foodsLoadError = "";
     $("pick").innerHTML = state.availableFoods.map(f => `<option value="${esc(f.name_en)}">${esc(f.name)}（${esc(f.name_en)}）` +
-      (f.has_nutrition ? `一份 ${f.portion_g ?? f.serving_g} g／${Math.round(f.kcal)} 大卡` : "需輸入公克或暫無資料") + "</option>").join("");
+      (f.has_nutrition ? `一份 ${f.portion_g ?? f.serving_g} g／${Math.round(f.kcal)} 大卡`
+        : ((f.portion_g ?? f.serving_g) != null ? `一份 ${f.portion_g ?? f.serving_g} g／暫無營養資料` : "暫無營養資料")) + "</option>").join("");
     if(state.food) renderSubstitutionRecommendations(state.food);
   })
   .catch(err => {
